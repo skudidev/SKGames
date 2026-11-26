@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "revision": 3,
+  "customizations": {
+    "falcon-gt": {
+      "paint_color": "#ef4444",
+      "finish": "metallic",
+      "stripe_style": "twin",
+      "stripe_color": "#ffffff",
+      "rim_style": "5-spoke",
+      "rim_color": "#cbd5e1",
+      "decal": "none",
+      "spoiler": "stock"
+    },
+    "thunder-x": {
+      "paint_color": "#f97316",
+      "finish": "metallic",
+      "stripe_style": "twin",
+      "stripe_color": "#ffffff",
+      "rim_style": "5-spoke",
+      "rim_color": "#cbd5e1",
+      "decal": "none",
+      "spoiler": "stock"
+    },
+    "velocity-r": {
+      "paint_color": "#06b6d4",
+      "finish": "metallic",
+      "stripe_style": "twin",
+      "stripe_color": "#ffffff",
+      "rim_style": "5-spoke",
+      "rim_color": "#cbd5e1",
+      "decal": "none",
+      "spoiler": "stock"
+    },
+    "aero-sprint": {
+      "paint_color": "#3b82f6",
+      "finish": "metallic",
+      "stripe_style": "twin",
+      "stripe_color": "#ffffff",
+      "rim_style": "5-spoke",
+      "rim_color": "#cbd5e1",
+      "decal": "none",
+      "spoiler": "stock"
+    },
+    "phantom-v12": {
+      "paint_color": "#0ea5e9",
+      "finish": "metallic",
+      "stripe_style": "twin",
+      "stripe_color": "#ef4444",
+      "rim_style": "rally",
+      "rim_color": "#cbd5e1",
+      "decal": "bolt",
+      "spoiler": "sport"
+    },
+    "storm-racer": {
+      "paint_color": "#14b8a6",
+      "finish": "metallic",
+      "stripe_style": "twin",
+      "stripe_color": "#ffffff",
+      "rim_style": "5-spoke",
+      "rim_color": "#cbd5e1",
+      "decal": "none",
+      "spoiler": "stock"
+    },
+    "lightning-zx": {
+      "paint_color": "#eab308",
+      "finish": "metallic",
+      "stripe_style": "twin",
+      "stripe_color": "#ffffff",
+      "rim_style": "5-spoke",
+      "rim_color": "#cbd5e1",
+      "decal": "none",
+      "spoiler": "stock"
+    },
+    "eclipse-gt": {
+      "paint_color": "#ec4899",
+      "finish": "metallic",
+      "stripe_style": "twin",
+      "stripe_color": "#ffffff",
+      "rim_style": "5-spoke",
+      "rim_color": "#cbd5e1",
+      "decal": "none",
+      "spoiler": "stock"
+    },
+    "mountain-beast": {
+      "paint_color": "#16a34a",
+      "finish": "metallic",
+      "stripe_style": "twin",
+      "stripe_color": "#ffffff",
+      "rim_style": "5-spoke",
+      "rim_color": "#cbd5e1",
+      "decal": "none",
+      "spoiler": "stock"
+    },
+    "desert-runner": {
+      "paint_color": "#f59e0b",
+      "finish": "metallic",
+      "stripe_style": "twin",
+      "stripe_color": "#ffffff",
+      "rim_style": "5-spoke",
+      "rim_color": "#cbd5e1",
+      "decal": "none",
+      "spoiler": "stock"
+    },
+    "electro-pulse": {
+      "paint_color": "#0ea5e9",
+      "finish": "metallic",
+      "stripe_style": "twin",
+      "stripe_color": "#ffffff",
+      "rim_style": "5-spoke",
+      "rim_color": "#cbd5e1",
+      "decal": "none",
+      "spoiler": "stock"
+    },
+    "neon-bolt": {
+      "paint_color": "#22c55e",
+      "finish": "metallic",
+      "stripe_style": "twin",
+      "stripe_color": "#ffffff",
+      "rim_style": "5-spoke",
+      "rim_color": "#cbd5e1",
+      "decal": "none",
+      "spoiler": "stock"
+    }
+  },
+  "updated_at": "2026-11-15T00:12:27.927598+00:00"
+}

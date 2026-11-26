@@ -1,0 +1,44 @@
+{
+  "players": {
+    "rish28": {
+      "puzzle-workshop": {
+        "stars": 0
+      },
+      "sky-rally": {
+        "best": 0
+      },
+      "logic-lab": {
+        "score": 0
+      },
+      "island-adventure": {
+        "score": 0
+      },
+      "mini-sports-arena": {
+        "score": 0,
+        "best": 0
+      }
+    },
+    "skudi": {
+      "puzzle-workshop": {
+        "stars": 0
+      },
+      "sky-rally": {
+        "best": 0
+      },
+      "logic-lab": {
+        "score": 21
+      },
+      "island-adventure": {
+        "score": 590
+      },
+      "mini-sports-arena": {
+        "score": 25,
+        "best": 25
+      },
+      "palace-runner": {
+        "best": 0,
+        "levels": 0
+      }
+    }
+  }
+}

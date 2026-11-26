@@ -1,0 +1,26 @@
+{
+  "championship_id": "champ_d76461b14a99",
+  "schema_version": 1,
+  "revision": 1,
+  "cup_id": "velocity-cup",
+  "cup_name": "Velocity Cup Championship",
+  "car_id": "phantom-v12",
+  "difficulty": "hard",
+  "competitors": 8,
+  "laps_per_race": 2,
+  "track_sequence": [
+    "neon-city",
+    "crystal-lake",
+    "alpine-mountain",
+    "golden-desert",
+    "tropical-island"
+  ],
+  "current_race_index": 0,
+  "completed": false,
+  "standings_points": {
+    "Player": 0
+  },
+  "race_results": [],
+  "created_at": "2026-11-15T00:24:08.555018+00:00",
+  "updated_at": "2026-11-15T00:24:08.555018+00:00"
+}

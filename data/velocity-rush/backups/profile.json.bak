@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "revision": 8,
+  "selected_car_id": "phantom-v12",
+  "points": 770,
+  "races_completed": 3,
+  "wins": 3,
+  "podiums": 3,
+  "tracks_completed": [
+    "snow-valley",
+    "neon-city",
+    "tropical-island"
+  ],
+  "cars_driven": [
+    "phantom-v12"
+  ],
+  "unlocked_cosmetics": [],
+  "best_laps": {
+    "snow-valley": 26.133,
+    "neon-city": 20.7,
+    "tropical-island": 24.933
+  },
+  "settings": {
+    "graphics_quality": "high",
+    "show_fps": true,
+    "camera_distance": 1.5,
+    "steering_assist": false,
+    "audio": {
+      "muted": false,
+      "master_volume": 0.75,
+      "engine_volume": 0.7,
+      "music_volume": 0.55,
+      "ambient_volume": 0.6,
+      "sfx_volume": 1.0
+    }
+  },
+  "updated_at": "2026-11-15T00:20:58.219199+00:00"
+}

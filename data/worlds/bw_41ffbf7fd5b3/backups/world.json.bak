@@ -1,0 +1,207 @@
+{
+  "world_id": "bw_41ffbf7fd5b3",
+  "name": "My Blockwood World",
+  "seed": 29786684,
+  "game_mode": "creative",
+  "created_at": "2026-11-26T21:48:35.641707+00:00",
+  "updated_at": "2026-11-26T21:49:05.141521+00:00",
+  "schema_version": 1,
+  "revision": 2,
+  "player": {
+    "position": {
+      "x": 11.533,
+      "y": 36.001,
+      "z": 6.993
+    },
+    "rotation": {
+      "yaw": -1.3587,
+      "pitch": -0.0555
+    }
+  },
+  "inventory": {
+    "selected_slot": 0,
+    "hotbar": [
+      {
+        "block_id": 1,
+        "count": 99
+      },
+      {
+        "block_id": 2,
+        "count": 99
+      },
+      {
+        "block_id": 3,
+        "count": 99
+      },
+      {
+        "block_id": 11,
+        "count": 99
+      },
+      {
+        "block_id": 13,
+        "count": 99
+      },
+      {
+        "block_id": 12,
+        "count": 99
+      },
+      {
+        "block_id": 7,
+        "count": 99
+      },
+      {
+        "block_id": 8,
+        "count": 99
+      },
+      {
+        "block_id": 19,
+        "count": 99
+      }
+    ],
+    "backpack": [
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      },
+      {
+        "block_id": 0,
+        "count": 0
+      }
+    ]
+  },
+  "settings": {
+    "graphics_quality": "medium",
+    "render_distance": 4,
+    "mouse_sensitivity": 1.0,
+    "sound_volume": 0.7,
+    "ambient_sound": true,
+    "day_night_enabled": true
+  },
+  "world_gen": {
+    "biome_preference": "balanced",
+    "world_size": "standard",
+    "chunk_size": 16
+  },
+  "day_night": {
+    "time_of_day": 0.3841,
+    "cycle_enabled": true
+  },
+  "achievements": {
+    "unlocked": [],
+    "stats": {
+      "biomesDiscoveredCount": 1
+    }
+  },
+  "missions": {
+    "completed": [],
+    "progress": {
+      "build_home": 0,
+      "plant_garden": 0,
+      "sky_tower": 0,
+      "bridge_builder": 0,
+      "biome_explorer": 1,
+      "craft_master": 0
+    }
+  },
+  "tutorial_completed": false
+}

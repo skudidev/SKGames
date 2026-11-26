@@ -1,0 +1,103 @@
+{
+  "race_id": "race_24e82d90bfe4",
+  "schema_version": 1,
+  "track_id": "tropical-island",
+  "car_id": "phantom-v12",
+  "laps": 3,
+  "competitors": 10,
+  "difficulty": "normal",
+  "time_of_day": "afternoon",
+  "weather": "rain",
+  "player_position": 1,
+  "total_time_ms": 92667,
+  "best_lap_ms": 24933,
+  "average_lap_ms": 30889,
+  "points_earned": 335,
+  "newly_unlocked_achievements": [
+    "island_champion",
+    "three_wins"
+  ],
+  "standings": [
+    {
+      "name": "Player",
+      "car_id": "phantom-v12",
+      "is_player": true,
+      "position": 1,
+      "total_time_ms": 92667,
+      "best_lap_ms": 24933
+    },
+    {
+      "name": "Turbo Tiger",
+      "car_id": "thunder-x",
+      "is_player": false,
+      "position": 2,
+      "total_time_ms": 93567,
+      "best_lap_ms": 30383
+    },
+    {
+      "name": "Lightning Leo",
+      "car_id": "lightning-zx",
+      "is_player": false,
+      "position": 3,
+      "total_time_ms": 94017,
+      "best_lap_ms": 30750
+    },
+    {
+      "name": "Captain Drift",
+      "car_id": "eclipse-gt",
+      "is_player": false,
+      "position": 4,
+      "total_time_ms": 95988,
+      "best_lap_ms": 31250
+    },
+    {
+      "name": "Rocket Racer",
+      "car_id": "phantom-v12",
+      "is_player": false,
+      "position": 5,
+      "total_time_ms": 100606,
+      "best_lap_ms": 33033
+    },
+    {
+      "name": "Blue Falcon",
+      "car_id": "falcon-gt",
+      "is_player": false,
+      "position": 6,
+      "total_time_ms": 100690,
+      "best_lap_ms": 32750
+    },
+    {
+      "name": "Flash Rider",
+      "car_id": "aero-sprint",
+      "is_player": false,
+      "position": 7,
+      "total_time_ms": 102081,
+      "best_lap_ms": 33000
+    },
+    {
+      "name": "Nitro Nova",
+      "car_id": "neon-bolt",
+      "is_player": false,
+      "position": 8,
+      "total_time_ms": 103161,
+      "best_lap_ms": 33250
+    },
+    {
+      "name": "Speedy Fox",
+      "car_id": "velocity-r",
+      "is_player": false,
+      "position": 9,
+      "total_time_ms": 105830,
+      "best_lap_ms": 34367
+    },
+    {
+      "name": "Storm Dash",
+      "car_id": "storm-racer",
+      "is_player": false,
+      "position": 10,
+      "total_time_ms": 111318,
+      "best_lap_ms": 35900
+    }
+  ],
+  "completed_at": "2026-11-15T00:18:05.260426+00:00"
+}

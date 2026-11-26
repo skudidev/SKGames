@@ -1,0 +1,70 @@
+{
+  "race_id": "race_f54ef9f172f0",
+  "schema_version": 1,
+  "track_id": "crystal-lake",
+  "car_id": "phantom-v12",
+  "laps": 2,
+  "competitors": 6,
+  "difficulty": "normal",
+  "time_of_day": "morning",
+  "weather": "clear",
+  "player_position": 2,
+  "total_time_ms": 60717,
+  "best_lap_ms": 25150,
+  "average_lap_ms": 30359,
+  "points_earned": 137,
+  "newly_unlocked_achievements": [
+    "lake_racer"
+  ],
+  "standings": [
+    {
+      "name": "Turbo Tiger",
+      "car_id": "thunder-x",
+      "is_player": false,
+      "position": 1,
+      "total_time_ms": 59600,
+      "best_lap_ms": 29233
+    },
+    {
+      "name": "Player",
+      "car_id": "phantom-v12",
+      "is_player": true,
+      "position": 2,
+      "total_time_ms": 60717,
+      "best_lap_ms": 25150
+    },
+    {
+      "name": "Lightning Leo",
+      "car_id": "lightning-zx",
+      "is_player": false,
+      "position": 3,
+      "total_time_ms": 62067,
+      "best_lap_ms": 31133
+    },
+    {
+      "name": "Blue Falcon",
+      "car_id": "falcon-gt",
+      "is_player": false,
+      "position": 4,
+      "total_time_ms": 65142,
+      "best_lap_ms": 32683
+    },
+    {
+      "name": "Speedy Fox",
+      "car_id": "velocity-r",
+      "is_player": false,
+      "position": 5,
+      "total_time_ms": 67541,
+      "best_lap_ms": 33967
+    },
+    {
+      "name": "Rocket Racer",
+      "car_id": "phantom-v12",
+      "is_player": false,
+      "position": 6,
+      "total_time_ms": 68443,
+      "best_lap_ms": 34467
+    }
+  ],
+  "completed_at": "2026-11-23T19:19:49.951105+00:00"
+}
