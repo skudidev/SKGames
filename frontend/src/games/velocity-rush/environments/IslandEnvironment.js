@@ -40,15 +40,16 @@ export function buildIslandEnvironment({ spline, trackSpec, graphicsQuality = "m
   oceanGeo.rotateX(-Math.PI / 2);
   oceanGeo.translate(95, -0.22, 15);
   const oceanMat = new THREE.MeshPhysicalMaterial({
-    color: 0x06b6d4,
+    color: 0x14b8a6,
     normalMap: waterNormal,
-    normalScale: new THREE.Vector2(0.5, 0.5),
-    roughness: 0.1,
-    metalness: 0.18,
+    normalScale: new THREE.Vector2(0.62, 0.62),
+    roughness: 0.06,
+    metalness: 0.22,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
+    clearcoatRoughness: 0.04,
+    envMapIntensity: 1.4,
     transparent: true,
-    opacity: 0.9
+    opacity: 0.93
   });
   group.add(new THREE.Mesh(oceanGeo, oceanMat));
   disposables.push(waterNormal, oceanGeo, oceanMat);

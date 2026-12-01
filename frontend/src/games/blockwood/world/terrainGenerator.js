@@ -4,21 +4,16 @@
  */
 
 import { BLOCK_IDS } from "../blocks/blockRegistry.js";
-import { fbm2D, hashCoords2D } from "./noise.js";
+import { fbm2D, hashCoords2D, valueNoise3D } from "./noise.js";
 
 export const CHUNK_WIDTH = 16;
 export const CHUNK_HEIGHT = 80;
 export const CHUNK_DEPTH = 16;
 export const SEA_LEVEL = 24;
+export const DEEP_SECTION_HEIGHT = 32;
 
 export function voxelIndex(lx, ly, lz) {
   return lx + lz * CHUNK_WIDTH + ly * CHUNK_WIDTH * CHUNK_DEPTH;
-}
-
-export function getWorldChunkBounds(worldSize = "standard") {
-  if (worldSize === "cozy") return { minChunk: -4, maxChunk: 3 };
-  if (worldSize === "vast") return { minChunk: -16, maxChunk: 15 };
-  return { minChunk: -8, maxChunk: 7 };
 }
 
 export function getBiomeAt(wx, wz, seed, biomePreference = "balanced") {
@@ -48,6 +43,16 @@ export function getBiomeAt(wx, wz, seed, biomePreference = "balanced") {
   if (temp < 0.36) return "snowy";
   if (moist > 0.56) return "forest";
   return "meadow";
+}
+
+/** Walkable tunnels plus wider rooms. The same function is used above and below y=0. */
+export function isCaveAir(wx, wy, wz, seed) {
+  const band = 0.088 + Math.min(0.045, Math.max(0, 8 - wy) * 0.00045);
+  const wormA = valueNoise3D(wx * 0.078, wy * 0.1, wz * 0.078, seed + 9100);
+  const wormB = valueNoise3D(wx * 0.078 + 37, wy * 0.1, wz * 0.078, seed + 4600);
+  if (Math.abs(wormA - 0.5) < band && Math.abs(wormB - 0.5) < band) return true;
+  const cavern = valueNoise3D(wx * 0.03, wy * 0.038, wz * 0.03, seed + 2200);
+  return cavern > 0.66;
 }
 
 export function getSurfaceHeight(wx, wz, seed, biomePreference = "balanced") {
@@ -198,6 +203,29 @@ export function generateChunkBaseVoxels(chunkX, chunkZ, seed, biomePreference = 
         voxels[voxelIndex(lx, ly, lz)] = block;
       }
 
+      // Keep a dirt cap so meadows stay solid, and carve the stone beneath it.
+      const caveCeiling = h <= SEA_LEVEL ? Math.max(1, h - 2) : Math.max(1, h - 4);
+      for (let ly = 0; ly < caveCeiling; ly++) {
+        if (!isCaveAir(wx, ly, wz, seed)) continue;
+        voxels[voxelIndex(lx, ly, lz)] = BLOCK_IDS.AIR;
+        if (ly > 0 && voxels[voxelIndex(lx, ly - 1, lz)] === BLOCK_IDS.STONE) {
+          const gem = hashCoords2D(wx, wz + ly * 17, seed + 5150);
+          if (gem > 0.985) voxels[voxelIndex(lx, ly - 1, lz)] = BLOCK_IDS.STAR_CRYSTAL;
+          else if (gem > 0.955) voxels[voxelIndex(lx, ly - 1, lz)] = BLOCK_IDS.COBBLESTONE;
+        }
+      }
+
+      // Occasional sinkhole so a tunnel can open onto the surface.
+      if (h > SEA_LEVEL + 1 && hashCoords2D(wx, wz, seed + 3331) > 0.993) {
+        for (let ly = caveCeiling - 1; ly >= Math.max(1, h - 16); ly--) {
+          if (!isCaveAir(wx, ly, wz, seed)) continue;
+          for (let cy = ly; cy <= h; cy++) {
+            voxels[voxelIndex(lx, cy, lz)] = BLOCK_IDS.AIR;
+          }
+          break;
+        }
+      }
+
       // Fill water up to sea level
       if (h < SEA_LEVEL) {
         for (let ly = h + 1; ly <= SEA_LEVEL; ly++) {
@@ -216,6 +244,15 @@ export function generateChunkBaseVoxels(chunkX, chunkZ, seed, biomePreference = 
       const h = getSurfaceHeight(wx, wz, seed, biomePreference);
 
       if (h <= SEA_LEVEL + 1) continue;
+      if (
+        lx >= 0 &&
+        lx < CHUNK_WIDTH &&
+        lz >= 0 &&
+        lz < CHUNK_DEPTH &&
+        voxels[voxelIndex(lx, h, lz)] === BLOCK_IDS.AIR
+      ) {
+        continue;
+      }
 
       const treeType = shouldPlaceTree(wx, wz, seed, biome);
       if (treeType === "oak") {
@@ -246,6 +283,37 @@ export function generateChunkBaseVoxels(chunkX, chunkZ, seed, biomePreference = 
   return voxels;
 }
 
+export function generateDeepSection(chunkX, sectionY, chunkZ, seed) {
+  const voxels = new Uint8Array(CHUNK_WIDTH * DEEP_SECTION_HEIGHT * CHUNK_DEPTH);
+  const baseY = sectionY * DEEP_SECTION_HEIGHT;
+
+  for (let lz = 0; lz < CHUNK_DEPTH; lz++) {
+    for (let lx = 0; lx < CHUNK_WIDTH; lx++) {
+      const wx = chunkX * CHUNK_WIDTH + lx;
+      const wz = chunkZ * CHUNK_DEPTH + lz;
+      for (let ly = 0; ly < DEEP_SECTION_HEIGHT; ly++) {
+        const wy = baseY + ly;
+        if (isCaveAir(wx, wy, wz, seed)) {
+          if (ly > 0 && voxels[voxelIndex(lx, ly - 1, lz)] === BLOCK_IDS.STONE) {
+            const gem = hashCoords2D(wx + wy, wz, seed + 8088);
+            if (gem > 0.982) voxels[voxelIndex(lx, ly - 1, lz)] = BLOCK_IDS.STAR_CRYSTAL;
+            else if (gem > 0.95) voxels[voxelIndex(lx, ly - 1, lz)] = BLOCK_IDS.CLAY;
+          }
+          continue;
+        }
+
+        const sprinkle = hashCoords2D(wx, wz + wy * 13, seed + 77);
+        const depth = -wy;
+        let block = BLOCK_IDS.STONE;
+        if (depth > 20 && sprinkle > 0.988) block = BLOCK_IDS.COBBLESTONE;
+        else if (depth > 40 && sprinkle > 0.974) block = BLOCK_IDS.CLAY;
+        voxels[voxelIndex(lx, ly, lz)] = block;
+      }
+    }
+  }
+  return voxels;
+}
+
 export function findSafeSpawnPoint(seed, biomePreference = "balanced") {
   // Search outward from (8, 8) for dry land above sea level
   for (let r = 0; r <= 48; r += 4) {
@@ -254,7 +322,7 @@ export function findSafeSpawnPoint(seed, biomePreference = "balanced") {
         const wx = 8 + dx;
         const wz = 8 + dz;
         const h = getSurfaceHeight(wx, wz, seed, biomePreference);
-        if (h > SEA_LEVEL + 1 && h < CHUNK_HEIGHT - 10) {
+        if (h > SEA_LEVEL + 1 && h < CHUNK_HEIGHT - 10 && !isCaveAir(wx, h - 1, wz, seed)) {
           return { x: wx + 0.5, y: h + 2.2, z: wz + 0.5 };
         }
       }

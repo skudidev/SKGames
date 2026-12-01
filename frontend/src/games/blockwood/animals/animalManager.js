@@ -11,7 +11,7 @@ import { getBlockDef } from "../blocks/blockRegistry.js";
 
 function makeBox(w, h, d, color) {
   const geo = new THREE.BoxGeometry(w, h, d);
-  const mat = new THREE.MeshLambertMaterial({ color });
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.02 });
   return new THREE.Mesh(geo, mat);
 }
 

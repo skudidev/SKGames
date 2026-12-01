@@ -56,6 +56,10 @@ export class AIController {
 
   updatePhysics(dt, spline, trackCollision, weather, allRacers) {
     for (const driver of this.drivers) {
+      if (driver.physics.isFlipping) {
+        driver.physics.step(dt, { throttle: 0, brake: 0, steer: 0, handbrake: false }, trackCollision, weather, false);
+        continue;
+      }
       const input = driver.computeInput(dt, spline, trackCollision, allRacers);
       driver.physics.step(dt, input, trackCollision, weather, false);
     }

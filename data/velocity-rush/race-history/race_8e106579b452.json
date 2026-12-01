@@ -1,0 +1,86 @@
+{
+  "race_id": "race_8e106579b452",
+  "schema_version": 1,
+  "track_id": "crystal-lake",
+  "car_id": "phantom-v12",
+  "laps": 3,
+  "competitors": 8,
+  "difficulty": "hard",
+  "time_of_day": "morning",
+  "weather": "clear",
+  "player_position": 1,
+  "total_time_ms": 72167,
+  "best_lap_ms": 22433,
+  "average_lap_ms": 24056,
+  "points_earned": 195,
+  "newly_unlocked_achievements": [
+    "best_lap_achieved"
+  ],
+  "standings": [
+    {
+      "name": "Player",
+      "car_id": "phantom-v12",
+      "is_player": true,
+      "position": 1,
+      "total_time_ms": 72167,
+      "best_lap_ms": 22433
+    },
+    {
+      "name": "Turbo Tiger",
+      "car_id": "thunder-x",
+      "is_player": false,
+      "position": 2,
+      "total_time_ms": 92699,
+      "best_lap_ms": 30283
+    },
+    {
+      "name": "Captain Drift",
+      "car_id": "eclipse-gt",
+      "is_player": false,
+      "position": 3,
+      "total_time_ms": 92904,
+      "best_lap_ms": 31000
+    },
+    {
+      "name": "Blue Falcon",
+      "car_id": "falcon-gt",
+      "is_player": false,
+      "position": 4,
+      "total_time_ms": 96134,
+      "best_lap_ms": 32033
+    },
+    {
+      "name": "Lightning Leo",
+      "car_id": "lightning-zx",
+      "is_player": false,
+      "position": 5,
+      "total_time_ms": 98210,
+      "best_lap_ms": 32300
+    },
+    {
+      "name": "Speedy Fox",
+      "car_id": "velocity-r",
+      "is_player": false,
+      "position": 6,
+      "total_time_ms": 108692,
+      "best_lap_ms": 36850
+    },
+    {
+      "name": "Rocket Racer",
+      "car_id": "phantom-v12",
+      "is_player": false,
+      "position": 7,
+      "total_time_ms": 111816,
+      "best_lap_ms": 37667
+    },
+    {
+      "name": "Nitro Nova",
+      "car_id": "neon-bolt",
+      "is_player": false,
+      "position": 8,
+      "total_time_ms": 116569,
+      "best_lap_ms": 39050
+    }
+  ],
+  "completed_at": "2026-11-28T22:29:42.314941+00:00"
+}

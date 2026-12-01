@@ -44,7 +44,7 @@ export function renderBlockwoodLobbyPage({ initialWorlds = [], onNavigate }) {
               <label for="cw-mode">Game Mode</label>
               <select id="cw-mode">
                 <option value="creative">Creative Mode (Unlimited Blocks)</option>
-                <option value="adventure">Adventure Mode (Gather & Craft)</option>
+                <option value="survival">Survival Mode (Gather, Craft & Lives)</option>
               </select>
             </div>
             <div class="field">
@@ -61,10 +61,11 @@ export function renderBlockwoodLobbyPage({ initialWorlds = [], onNavigate }) {
             <div class="field">
               <label for="cw-size">World Size</label>
               <select id="cw-size">
-                <option value="cozy">Cozy (Fast & Intimate)</option>
+                <option value="cozy">Cozy</option>
                 <option value="standard" selected>Standard</option>
                 <option value="vast">Vast Explorer</option>
               </select>
+              <p style="margin:6px 0 0;font-size:0.78rem;color:#64748b;">Every world is infinite. You can walk as far as you like.</p>
             </div>
             <div class="field">
               <label for="cw-render">Render Distance (<span id="cw-render-val">4</span> chunks)</label>
@@ -131,7 +132,7 @@ export function renderBlockwoodLobbyPage({ initialWorlds = [], onNavigate }) {
         <div class="world-card-top">
           <h3 class="world-card-name">${escapeHtml(w.name)}</h3>
           <span class="pill ${w.game_mode === "creative" ? "pill-green" : "pill-amber"}">
-            ${w.game_mode === "creative" ? "Creative" : "Adventure"}
+            ${w.game_mode === "creative" ? "Creative" : "Survival"}
           </span>
         </div>
         <div class="world-meta">

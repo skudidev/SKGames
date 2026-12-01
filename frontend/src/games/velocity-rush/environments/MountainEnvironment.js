@@ -39,7 +39,11 @@ export function buildMountainEnvironment({ spline, trackSpec, graphicsQuality = 
   const tier1Geo = new THREE.ConeGeometry(2.3, 3.6, 8);
   const tier2Geo = new THREE.ConeGeometry(1.8, 3.2, 8);
   const tier3Geo = new THREE.ConeGeometry(1.2, 2.8, 8);
-  const pineMat = new THREE.MeshStandardMaterial({ color: 0x1a5e32, roughness: 0.88 });
+  const pineMat = new THREE.MeshStandardMaterial({
+    color: 0x176338,
+    roughness: 0.82,
+    envMapIntensity: 0.35
+  });
 
   const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount);
   const t1 = new THREE.InstancedMesh(tier1Geo, pineMat, treeCount);

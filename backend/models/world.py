@@ -10,20 +10,29 @@ WORLD_SCHEMA_VERSION = 1
 CHUNK_WIDTH = 16
 CHUNK_HEIGHT = 80
 CHUNK_DEPTH = 16
+# Far past any play session. Terrain keeps generating; these only guard save files.
+MAX_CHUNK_COORD = 1_000_000
+MAX_WORLD_COORD = 16_000_000.0
 
 # Valid block IDs matching frontend/src/games/blockwood/blocks/blockRegistry.js
 VALID_BLOCK_IDS: set[int] = set(range(0, 26))
 
-GameMode = Literal["creative", "adventure"]
+GameMode = Literal["creative", "survival"]
 BiomePreference = Literal["balanced", "meadow", "forest", "desert", "snowy", "islands"]
 WorldSizePreset = Literal["cozy", "standard", "vast"]
 GraphicsQuality = Literal["low", "medium", "high"]
 
 
+def coerce_game_mode(value: str) -> str:
+    if value == "adventure":
+        return "survival"
+    return value
+
+
 class Vector3(BaseModel):
-    x: float = Field(default=8.0, ge=-50000.0, le=50000.0)
-    y: float = Field(default=38.0, ge=-100.0, le=500.0)
-    z: float = Field(default=8.0, ge=-50000.0, le=50000.0)
+    x: float = Field(default=8.0, ge=-MAX_WORLD_COORD, le=MAX_WORLD_COORD)
+    y: float = Field(default=38.0, ge=-MAX_WORLD_COORD, le=800.0)
+    z: float = Field(default=8.0, ge=-MAX_WORLD_COORD, le=MAX_WORLD_COORD)
 
 
 class PlayerRotation(BaseModel):
@@ -115,6 +124,12 @@ class WorldData(BaseModel):
     achievements: AchievementProgress = Field(default_factory=AchievementProgress)
     missions: MissionState = Field(default_factory=MissionState)
     tutorial_completed: bool = False
+    lives: int = Field(default=5, ge=0, le=20)
+
+    @field_validator("game_mode", mode="before")
+    @classmethod
+    def normalize_mode(cls, value: str) -> str:
+        return coerce_game_mode(value)
 
 
 class WorldSummary(BaseModel):
@@ -137,6 +152,11 @@ class WorldCreateRequest(BaseModel):
     biome_preference: BiomePreference = "balanced"
     world_size: WorldSizePreset = "standard"
     render_distance: int = Field(default=4, ge=2, le=8)
+
+    @field_validator("game_mode", mode="before")
+    @classmethod
+    def normalize_mode(cls, value: str) -> str:
+        return coerce_game_mode(value)
 
     @field_validator("name")
     @classmethod

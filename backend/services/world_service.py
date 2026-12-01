@@ -42,7 +42,7 @@ def default_inventory(game_mode: str) -> InventoryState:
         starter_ids = [1, 2, 3, 11, 13, 12, 7, 8, 19]
         hotbar = [InventorySlot(block_id=bid, count=99) for bid in starter_ids]
     else:
-        # Adventure starts with a couple starter torches/planks/flowers and empty slots to gather
+        # Survival starts with a few blocks and empty slots so you gather the rest.
         hotbar = [
             InventorySlot(block_id=11, count=12),
             InventorySlot(block_id=19, count=4),

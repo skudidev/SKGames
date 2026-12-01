@@ -196,7 +196,7 @@ function computeCornerAO(wx, wy, wz, face, corner, getBlockWorld) {
 
   void side1;
   const total = occ1 + occ2 + cornerOcc;
-  return 1.0 - total * 0.14;
+  return 1.0 - total * 0.2;
 }
 
 function pushCrossPlant(acc, lx, ly, lz, blockId) {
@@ -233,7 +233,14 @@ function pushCrossPlant(acc, lx, ly, lz, blockId) {
   }
 }
 
-export function buildChunkGeometries(chunkX, chunkZ, voxels, getBlockWorld, graphicsQuality = "medium") {
+export function buildChunkGeometries(
+  chunkX,
+  chunkZ,
+  voxels,
+  getBlockWorld,
+  graphicsQuality = "medium",
+  sectionHeight = CHUNK_HEIGHT
+) {
   const opaque = createBufferAccumulator();
   const trans = createBufferAccumulator();
   const useAO = graphicsQuality !== "low";
@@ -241,7 +248,7 @@ export function buildChunkGeometries(chunkX, chunkZ, voxels, getBlockWorld, grap
   const baseWx = chunkX * CHUNK_WIDTH;
   const baseWz = chunkZ * CHUNK_DEPTH;
 
-  for (let ly = 0; ly < CHUNK_HEIGHT; ly++) {
+  for (let ly = 0; ly < sectionHeight; ly++) {
     for (let lz = 0; lz < CHUNK_DEPTH; lz++) {
       for (let lx = 0; lx < CHUNK_WIDTH; lx++) {
         const blockId = voxels[lx + lz * CHUNK_WIDTH + ly * CHUNK_WIDTH * CHUNK_DEPTH];

@@ -173,6 +173,28 @@ const ART_MAP = {
         <path d="M118 100 L124 78 L130 100 L138 92 L132 110 L124 104 L116 110 L110 92 Z" fill="#f8fafc"/>
         <rect x="126" y="86" width="3" height="22" fill="#94a3b8"/>
       </svg>`
+  },
+  "neon-bay": {
+    bg: "linear-gradient(145deg, #0b1026 0%, #4c1d95 48%, #9a3412 100%)",
+    svg: `
+      <svg viewBox="0 0 180 140" aria-hidden="true">
+        <rect x="0" y="0" width="180" height="140" fill="#0b1026"/>
+        <rect x="18" y="48" width="22" height="70" fill="#312e81"/>
+        <rect x="48" y="28" width="28" height="90" fill="#1e3a5f"/>
+        <rect x="84" y="40" width="24" height="78" fill="#4c1d95"/>
+        <rect x="116" y="22" width="32" height="96" fill="#0e7490"/>
+        <rect x="22" y="58" width="6" height="6" fill="#fde68a"/>
+        <rect x="54" y="44" width="6" height="6" fill="#67e8f9"/>
+        <rect x="90" y="56" width="6" height="6" fill="#f472b6"/>
+        <rect x="124" y="36" width="6" height="6" fill="#fbbf24"/>
+        <rect x="0" y="112" width="180" height="28" fill="#1e293b"/>
+        <rect x="0" y="124" width="180" height="4" fill="#f8fafc" opacity="0.35"/>
+        <rect x="70" y="100" width="40" height="16" rx="4" fill="#ef4444"/>
+        <circle cx="78" cy="118" r="5" fill="#0f172a"/>
+        <circle cx="102" cy="118" r="5" fill="#0f172a"/>
+        <rect x="72" y="104" width="10" height="4" fill="#22d3ee"/>
+        <circle cx="150" cy="24" r="10" fill="#fbbf24" opacity="0.85"/>
+      </svg>`
   }
 };
 

@@ -152,7 +152,7 @@ export function renderHomePage({ gamesCatalog, worlds, health, onNavigate }) {
         <div class="world-card-top">
           <h3 class="world-card-name">${escapeHtml(w.name)}</h3>
           <span class="pill ${w.game_mode === "creative" ? "pill-green" : "pill-amber"}">
-            ${w.game_mode === "creative" ? "Creative" : "Adventure"}
+            ${w.game_mode === "creative" ? "Creative" : "Survival"}
           </span>
         </div>
         <div class="world-meta">

@@ -194,10 +194,13 @@ export function buildTrackGeometryGroup(trackSpec, spline, checkpoints, finishLi
   roadGeo.computeVertexNormals();
 
   const roadTex = createRoadTexture(trackSpec.surface);
-  const roadMat = new THREE.MeshStandardMaterial({
+  const roadMat = new THREE.MeshPhysicalMaterial({
     map: roadTex,
-    roughness: trackSpec.surface === "snow" ? 0.46 : 0.72,
-    metalness: 0.08
+    roughness: trackSpec.surface === "snow" ? 0.38 : trackSpec.surface === "sand" ? 0.82 : 0.55,
+    metalness: trackSpec.surface === "asphalt" ? 0.18 : 0.06,
+    clearcoat: trackSpec.surface === "asphalt" ? 0.35 : 0.08,
+    clearcoatRoughness: 0.28,
+    envMapIntensity: 0.85
   });
   const roadMesh = new THREE.Mesh(roadGeo, roadMat);
   roadMesh.receiveShadow = true;
@@ -219,10 +222,13 @@ export function buildTrackGeometryGroup(trackSpec, spline, checkpoints, finishLi
   railGeo.setAttribute("position", new THREE.Float32BufferAttribute(railPos, 3));
   railGeo.setIndex(railIdx);
   railGeo.computeVertexNormals();
-  const railMat = new THREE.MeshStandardMaterial({
-    color: 0xcbd5e1,
-    metalness: 0.75,
-    roughness: 0.28,
+  const railMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd6dee8,
+    metalness: 0.88,
+    roughness: 0.22,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.2,
+    envMapIntensity: 1.1,
     side: THREE.DoubleSide
   });
   group.add(new THREE.Mesh(railGeo, railMat));

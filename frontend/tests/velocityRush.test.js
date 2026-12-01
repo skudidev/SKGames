@@ -80,6 +80,39 @@ test("vehicle acceleration, steering, braking, and drifting physics", () => {
   assert.ok(phys.speed < speedAfterAccel, "Braking must reduce speed");
 });
 
+test("hard car impacts flip the impacted vehicle off the road", () => {
+  const hitter = new VehiclePhysics({
+    vehicleSpec: getVehicleSpec("falcon-gt"),
+    x: 0,
+    y: 0,
+    z: 0,
+    yaw: 0
+  });
+  const victim = new VehiclePhysics({
+    vehicleSpec: getVehicleSpec("thunder-x"),
+    x: 0,
+    y: 0,
+    z: -2.0,
+    yaw: 0
+  });
+  // Hitter charging forward (-Z) into the victim
+  hitter.vx = 0;
+  hitter.vz = -28;
+  hitter.speed = 28;
+  victim.vx = 0;
+  victim.vz = -4;
+  victim.speed = 4;
+
+  const result = VehiclePhysics.resolveCarCollision(hitter, victim, {
+    aIsPlayer: true,
+    bIsPlayer: false
+  });
+  assert.equal(result.hit, true);
+  assert.equal(result.flipped, true);
+  assert.equal(victim.isFlipping, true);
+  assert.ok(victim.vy > 4, "Flipped car should launch upward");
+});
+
 test("AI waypoint navigation and overtaking lane avoidance", () => {
   const track = getTrackSpec("crystal-lake");
   const spline = new TrackSpline(track.controlPoints, 480);

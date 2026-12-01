@@ -26,7 +26,7 @@ const STEPS = [
   {
     id: "break",
     title: "5. Remove a Block",
-    text: "Aim at any block nearby and Left-Click to remove it (and collect it in Adventure Mode)."
+    text: "Aim at any block nearby and Left-Click to remove it (and collect it in Survival Mode)."
   },
   {
     id: "inventory",
@@ -44,13 +44,29 @@ export class TutorialOverlay {
   constructor({ completed = false, onComplete, onSkip }) {
     this.completed = completed;
     this.stepIndex = 0;
+    this.shown = false;
     this.onComplete = onComplete || (() => {});
     this.onSkip = onSkip || (() => {});
 
     this.el = document.createElement("div");
     this.el.className = "bw-tutorial-card";
-    this.el.style.display = completed ? "none" : "block";
+    this.el.style.display = "none";
     this.render();
+  }
+
+  toggle() {
+    if (this.shown) {
+      this.hide();
+      return;
+    }
+    this.shown = true;
+    this.el.style.display = "block";
+    this.render();
+  }
+
+  hide() {
+    this.shown = false;
+    this.el.style.display = "none";
   }
 
   mount(parent) {
@@ -60,6 +76,7 @@ export class TutorialOverlay {
   replay() {
     this.completed = false;
     this.stepIndex = 0;
+    this.shown = true;
     this.el.style.display = "block";
     this.render();
   }
@@ -78,27 +95,32 @@ export class TutorialOverlay {
       this.render();
     } else {
       this.completed = true;
-      this.el.style.display = "none";
+      this.hide();
       this.onComplete();
     }
   }
 
   skip() {
     this.completed = true;
-    this.el.style.display = "none";
+    this.hide();
     this.onSkip();
   }
 
   render() {
     const step = STEPS[this.stepIndex];
     this.el.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
         <span style="font-size:0.74rem;font-weight:900;color:#0284c7;text-transform:uppercase;">
           Tutorial • Step ${this.stepIndex + 1} / ${STEPS.length}
         </span>
-        <button id="tut-skip" style="border:none;background:transparent;color:#64748b;font-weight:800;cursor:pointer;font-size:0.78rem;">
-          Skip
-        </button>
+        <span style="display:flex;gap:8px;">
+          <button id="tut-collapse" style="border:none;background:transparent;color:#0369a1;font-weight:800;cursor:pointer;font-size:0.78rem;">
+            Hide
+          </button>
+          <button id="tut-skip" style="border:none;background:transparent;color:#64748b;font-weight:800;cursor:pointer;font-size:0.78rem;">
+            Skip
+          </button>
+        </span>
       </div>
       <h4 style="margin:0 0 6px;font-size:1.02rem;font-weight:900;">${step.title}</h4>
       <p style="margin:0 0 12px;font-size:0.86rem;line-height:1.45;color:#475569;">${step.text}</p>
@@ -108,6 +130,7 @@ export class TutorialOverlay {
         </button>
       </div>
     `;
+    this.el.querySelector("#tut-collapse").addEventListener("click", () => this.hide());
     this.el.querySelector("#tut-skip").addEventListener("click", () => this.skip());
     this.el.querySelector("#tut-next").addEventListener("click", () => this.nextStep());
   }

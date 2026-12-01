@@ -116,8 +116,8 @@ export class Prince {
         this.strikeTimer = 0.28;
         this.anim = "strike";
       }
-      this.vy += 820 * dt;
-      if (this.vy > 480) this.vy = 480;
+      this.vy += 700 * dt;
+      if (this.vy > 560) this.vy = 560;
       resolveActor(this, map, gatesOpen, dt);
       if (this.onGround) this.coyote = 0.12;
       return null;
@@ -159,7 +159,8 @@ export class Prince {
 
     const canJump = (this.onGround || this.coyote > 0) && !input.down;
     if (this.jumpBuffer > 0 && canJump) {
-      this.vy = -390;
+      // ~5 tiles — clears ledges without feeling floaty
+      this.vy = -560;
       this.onGround = false;
       this.coyote = 0;
       this.jumpBuffer = 0;
@@ -167,11 +168,9 @@ export class Prince {
       this.anim = "jump";
       result = { jumped: true };
     } else {
-      // variable jump cut for smoother feel
-      if (!input.jumpHeld && this.vy < -120) this.vy += 900 * dt;
-      this.vy += 860 * dt;
+      this.vy += 700 * dt;
     }
-    if (this.vy > 500) this.vy = 500;
+    if (this.vy > 560) this.vy = 560;
 
     const wasGround = this.onGround;
     const prevY = this.y;
@@ -182,8 +181,8 @@ export class Prince {
 
     if (!wasGround && this.onGround) {
       const fall = this.y - this.fallStartY;
-      // Only punish very hard falls
-      if (fall > TILE * 4.5) {
+      // Only punish very hard falls (higher jump → allow taller drops)
+      if (fall > TILE * 7) {
         result = { hardLanding: true, fallDist: fall };
       } else if (!result) {
         result = { landed: true };

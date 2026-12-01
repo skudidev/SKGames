@@ -143,10 +143,10 @@ def build_default_registry() -> GameRegistry:
         GameDefinition(
             id="palace-runner",
             name="Palace Runner",
-            tagline="Dash, climb, and duel through a moonlit sandstone palace.",
+            tagline="Dash, climb, and duel through 50 moonlit palace levels.",
             description=(
-                "A classic side-view palace adventure: run, jump, hang, and climb through traps and "
-                "gates, duel palace guards with your sword, and escape before time runs out."
+                "A classic side-view palace adventure across 50 levels: run, jump, hang, and climb "
+                "through gates, duel palace guards with your sword, and escape before time runs out."
             ),
             category="Action & Adventure",
             status="playable",
@@ -154,6 +154,21 @@ def build_default_registry() -> GameRegistry:
             accent_color="#c2410c",
             badge_text="Play Now",
             illustration_key="palace-runner",
+        ),
+        GameDefinition(
+            id="neon-bay",
+            name="Neon Bay",
+            tagline="Open-world night city — walk, drive, and chase the hype.",
+            description=(
+                "Explore a glowing 3D city on foot or behind the wheel. Enter cars, tear through neon "
+                "streets, clear escalating missions, and watch the whole bay light up as your hype climbs."
+            ),
+            category="Open World & Action",
+            status="playable",
+            route="/games/neon-bay",
+            accent_color="#a855f7",
+            badge_text="Play Now",
+            illustration_key="neon-bay",
         ),
     ]
     for game in default_games:

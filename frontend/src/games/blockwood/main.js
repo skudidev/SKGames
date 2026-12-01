@@ -19,6 +19,13 @@ import { TutorialOverlay } from "./ui/tutorialOverlay.js";
 import { BlockwoodTouchControls } from "./ui/touchControls.js";
 import { prefersTouchControls } from "../../utils/device.js";
 
+function applyViewDistance(scene, renderDistance) {
+  if (!scene.fog) return;
+  const chunks = Math.max(2, renderDistance || 4);
+  scene.fog.near = 16 + chunks * 6;
+  scene.fog.far = 36 + chunks * 26;
+}
+
 export async function mountBlockwoodGame({ container, worldId, onExitToLobby, onExitToHome }) {
   const root = document.createElement("div");
   root.className = "bw-root";
@@ -62,33 +69,46 @@ export async function mountBlockwoodGame({ container, worldId, onExitToLobby, on
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, worldData.settings?.graphics_quality === "high" ? 2 : 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = worldData.settings?.graphics_quality === "high";
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  renderer.shadowMap.enabled = worldData.settings?.graphics_quality !== "low";
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   const renderDist = worldData.settings?.render_distance || 4;
-  scene.fog = new THREE.FogExp2(0xbce6ff, 0.011 / Math.max(0.7, renderDist / 4));
+  scene.fog = new THREE.Fog(0xc5e4f6, 28, 70);
+  applyViewDistance(scene, renderDist);
 
-  const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 220);
+  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.08, 640);
 
   // Texture Atlas & Shared Materials
   const { texture: atlasTexture, icons } = createBlockTextureAtlas();
-  const opaqueMaterial = new THREE.MeshLambertMaterial({
+  atlasTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  atlasTexture.magFilter = THREE.NearestFilter;
+  atlasTexture.minFilter = THREE.LinearMipmapLinearFilter;
+  atlasTexture.generateMipmaps = true;
+  const opaqueMaterial = new THREE.MeshStandardMaterial({
     map: atlasTexture,
-    vertexColors: true
+    vertexColors: true,
+    roughness: 0.86,
+    metalness: 0.02
   });
-  const transparentMaterial = new THREE.MeshLambertMaterial({
+  const transparentMaterial = new THREE.MeshStandardMaterial({
     map: atlasTexture,
     vertexColors: true,
     transparent: true,
     alphaTest: 0.12,
     depthWrite: true,
-    side: THREE.DoubleSide
+    side: THREE.DoubleSide,
+    roughness: 0.38,
+    metalness: 0.0
   });
 
   // Target block highlight box
   const highlightBox = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.BoxGeometry(1.006, 1.006, 1.006)),
-    new THREE.LineBasicMaterial({ color: 0x1e293b })
+    new THREE.LineBasicMaterial({ color: 0xf8fafc })
   );
   highlightBox.visible = false;
   scene.add(highlightBox);
@@ -143,13 +163,18 @@ export async function mountBlockwoodGame({ container, worldId, onExitToLobby, on
     ambientEnabled: settings.ambient_sound
   });
 
+  const survival = worldData.game_mode !== "creative";
+  const maxLives = 5;
+  let lives = Math.max(0, Math.min(maxLives, worldData.lives ?? maxLives));
+
   const player = new PlayerController({
     camera,
     domElement: canvas,
     worldManager,
     initialPlayer: worldData.player,
     sensitivity: settings.mouse_sensitivity,
-    onStep: (blockId) => soundEngine.playStep(blockId)
+    onStep: (blockId) => soundEngine.playStep(blockId),
+    onHazard: (reason) => handleHazard(reason)
   });
 
   const inventory = new InventoryManager({
@@ -205,7 +230,8 @@ export async function mountBlockwoodGame({ container, worldId, onExitToLobby, on
         },
         achievements: mData.achievements,
         missions: mData.missions,
-        tutorial_completed: Boolean(tutorial.completed)
+        tutorial_completed: Boolean(tutorial.completed),
+        lives
       };
     },
     onStatusChange: (status, detail) => hud?.updateSaveStatus(status, detail),
@@ -224,6 +250,7 @@ export async function mountBlockwoodGame({ container, worldId, onExitToLobby, on
     loadStatusEl.textContent = `Generating landscape (${done}/${total} chunks)...`;
     loadFillEl.style.width = `${pct}%`;
   });
+  worldManager.ensureTerrainAround(player.position.x, player.position.z, 2, player.position.y);
   worldManager.flushRebuildQueue(999);
   player.ensureNotStuck();
   loadingEl.remove();
@@ -296,6 +323,14 @@ export async function mountBlockwoodGame({ container, worldId, onExitToLobby, on
       onReplayTutorial: () => {
         tutorial.replay();
       },
+      onRestoreLives: () => {
+        lives = maxLives;
+        worldData.lives = lives;
+        hud.setLives(lives, maxLives);
+        const safe = findSafeSpawnPoint(worldData.seed, worldData.world_gen?.biome_preference);
+        player.recoverAt(safe.x, safe.y, safe.z);
+        saveController.markDirty();
+      },
       onUpdateSettings: (next) => {
         const rebuildNeeded = next.graphics_quality !== settings.graphics_quality;
         Object.assign(settings, next);
@@ -305,7 +340,9 @@ export async function mountBlockwoodGame({ container, worldId, onExitToLobby, on
         soundEngine.setVolume(settings.sound_volume);
         soundEngine.setAmbientEnabled(settings.ambient_sound);
         skySystem.setCycleEnabled(settings.day_night_enabled);
-        scene.fog.density = 0.011 / Math.max(0.7, settings.render_distance / 4);
+        skySystem.setQuality(settings.graphics_quality);
+        renderer.shadowMap.enabled = settings.graphics_quality !== "low";
+        applyViewDistance(scene, settings.render_distance);
         if (rebuildNeeded) {
           worldManager.rebuildAllLoadedChunks();
         }
@@ -315,6 +352,7 @@ export async function mountBlockwoodGame({ container, worldId, onExitToLobby, on
   });
 
   hud.setTouchLabel(touchControlsEnabled);
+  if (survival) hud.setLives(lives, maxLives);
   tutorial.mount(root);
   saveController.startAutosave(25000);
 
@@ -325,12 +363,12 @@ export async function mountBlockwoodGame({ container, worldId, onExitToLobby, on
     if (!currentHit.hit) return;
     const { x, y, z } = currentHit.blockPos;
     const targetDef = getBlockDef(currentHit.blockId);
-    if (!targetDef.breakable || y <= 0) return;
+    if (!targetDef.breakable) return;
 
     if (worldManager.setBlock(x, y, z, 0)) {
       soundEngine.playBreak();
       spawnBlockPuff(x, y, z, targetDef.colorSwatch);
-      if (inventory.gameMode === "adventure") {
+      if (inventory.gameMode !== "creative") {
         inventory.addItem(targetDef.dropId || targetDef.id, 1);
         hud.renderHotbar();
       }
@@ -411,6 +449,11 @@ export async function mountBlockwoodGame({ container, worldId, onExitToLobby, on
       return;
     }
 
+    if (e.code === "KeyT" && hud.activeModal === "none") {
+      tutorial.toggle();
+      return;
+    }
+
     if (e.code === "Escape") {
       if (hud.activeModal === "none") {
         hud.openModal("pause");
@@ -474,6 +517,15 @@ export async function mountBlockwoodGame({ container, worldId, onExitToLobby, on
   document.addEventListener("pointerlockchange", onPointerLockChange);
   window.addEventListener("resize", onResize);
 
+  scene.add(camera);
+  const headLamp = new THREE.SpotLight(0xffe4b8, 0, 26, 0.62, 0.48, 1.35);
+  headLamp.position.set(0, 0.02, 0.08);
+  const headTarget = new THREE.Object3D();
+  headTarget.position.set(0, -0.08, -1);
+  camera.add(headLamp);
+  camera.add(headTarget);
+  headLamp.target = headTarget;
+
   // Main Animation Loop
   let rafId = 0;
   let lastTime = performance.now();
@@ -481,13 +533,48 @@ export async function mountBlockwoodGame({ container, worldId, onExitToLobby, on
   let hudSyncAccum = 0;
   let lastPosReport = player.position.clone();
 
+  function handleHazard() {
+    if (!survival || hud.activeModal === "gameover") return;
+    lives = Math.max(0, lives - 1);
+    worldData.lives = lives;
+    hud.setLives(lives, maxLives);
+    const safe = findSafeSpawnPoint(worldData.seed, worldData.world_gen?.biome_preference);
+    player.recoverAt(safe.x, safe.y, safe.z);
+    worldManager.ensureTerrainAround(safe.x, safe.z, 2, safe.y);
+    saveController.markDirty();
+    if (lives <= 0) {
+      player.setEnabled(false);
+      player.releaseLock();
+      hud.openModal("gameover");
+      return;
+    }
+    hud.showLifeLost(lives);
+  }
+
   function animate(now) {
     rafId = requestAnimationFrame(animate);
     const dt = (now - lastTime) / 1000;
     lastTime = now;
 
+    worldManager.ensureTerrainAround(player.position.x, player.position.z, 2, player.position.y);
     player.update(dt);
     skySystem.update(dt, player.position);
+    const sunElev = skySystem.getSunElevation();
+    renderer.toneMappingExposure = 0.98 + Math.max(0, sunElev) * 0.26;
+    const underground = Math.max(0, Math.min(1, (8 - player.position.y) / 16));
+    const night = Math.max(0, Math.min(1, -sunElev));
+    let covered = false;
+    const lampX = Math.floor(player.position.x);
+    const lampY = Math.floor(player.position.y + 1);
+    const lampZ = Math.floor(player.position.z);
+    for (let above = 1; above <= 12; above++) {
+      const overhead = worldManager.getBlock(lampX, lampY + above, lampZ);
+      if (overhead !== 0 && overhead !== 6) {
+        covered = true;
+        break;
+      }
+    }
+    headLamp.intensity = (covered ? 2.8 : 0) + underground * 1.5 + night * 0.55;
     animalManager.update(dt, player.position);
 
     // Raycast targeted block

@@ -1,0 +1,84 @@
+{
+  "race_id": "race_65dabf10f153",
+  "schema_version": 1,
+  "track_id": "neon-city",
+  "car_id": "phantom-v12",
+  "laps": 3,
+  "competitors": 8,
+  "difficulty": "hard",
+  "time_of_day": "sunset",
+  "weather": "clear",
+  "player_position": 3,
+  "total_time_ms": 73933,
+  "best_lap_ms": 23400,
+  "average_lap_ms": 24645,
+  "points_earned": 75,
+  "newly_unlocked_achievements": [],
+  "standings": [
+    {
+      "name": "Turbo Tiger",
+      "car_id": "thunder-x",
+      "is_player": false,
+      "position": 1,
+      "total_time_ms": 72433,
+      "best_lap_ms": 23700
+    },
+    {
+      "name": "Captain Drift",
+      "car_id": "eclipse-gt",
+      "is_player": false,
+      "position": 2,
+      "total_time_ms": 73517,
+      "best_lap_ms": 23833
+    },
+    {
+      "name": "Player",
+      "car_id": "phantom-v12",
+      "is_player": true,
+      "position": 3,
+      "total_time_ms": 73933,
+      "best_lap_ms": 23400
+    },
+    {
+      "name": "Lightning Leo",
+      "car_id": "lightning-zx",
+      "is_player": false,
+      "position": 4,
+      "total_time_ms": 75733,
+      "best_lap_ms": 24450
+    },
+    {
+      "name": "Blue Falcon",
+      "car_id": "falcon-gt",
+      "is_player": false,
+      "position": 5,
+      "total_time_ms": 78155,
+      "best_lap_ms": 25533
+    },
+    {
+      "name": "Rocket Racer",
+      "car_id": "phantom-v12",
+      "is_player": false,
+      "position": 6,
+      "total_time_ms": 79195,
+      "best_lap_ms": 24833
+    },
+    {
+      "name": "Nitro Nova",
+      "car_id": "neon-bolt",
+      "is_player": false,
+      "position": 7,
+      "total_time_ms": 81402,
+      "best_lap_ms": 26967
+    },
+    {
+      "name": "Speedy Fox",
+      "car_id": "velocity-r",
+      "is_player": false,
+      "position": 8,
+      "total_time_ms": 82272,
+      "best_lap_ms": 26750
+    }
+  ],
+  "completed_at": "2026-11-28T22:08:07.271973+00:00"
+}

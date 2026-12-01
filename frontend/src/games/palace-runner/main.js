@@ -60,6 +60,8 @@ export async function mountPalaceRunnerGame({ container, onExitToHome }) {
   function syncHud() {
     if (engine.mode !== "play") return;
     const level = LEVELS[engine.levelIndex];
+    const levelNo = level.id;
+    const levelTotal = LEVELS.length;
     const hint = engine.roomHint || "Explore the palace — find the golden EXIT.";
     hud.innerHTML = `
       <div class="pr-top">
@@ -67,7 +69,8 @@ export async function mountPalaceRunnerGame({ container, onExitToHome }) {
           <button class="pr-btn pr-btn-ghost" data-act="home" type="button">← Home</button>
           <button class="pr-btn pr-btn-ghost" data-act="menu" type="button">Menu</button>
         </div>
-        <div class="pr-pill">${level.name} · Room ${engine.roomKey}</div>
+        <div class="pr-pill pr-pill-level">Level ${levelNo}/${levelTotal} · ${level.name}</div>
+        <div class="pr-pill">Room ${engine.roomNum}/${engine.roomTotal}</div>
         <div class="pr-pill">${heartsHtml(engine.prince.hp, engine.prince.maxHp)}
           · ⏱ ${engine.formatTime(engine.timeLeft)}
           · Best ${best ? engine.formatTime(best) : "—"}
@@ -113,20 +116,20 @@ export async function mountPalaceRunnerGame({ container, onExitToHome }) {
 
   function showMenu() {
     engine.mode = engine.mode === "play" ? "paused" : engine.mode;
-    const levelCards = LEVELS.map(
-      (L, i) =>
-        `<button class="pr-btn ${i === 0 ? "" : "pr-btn-ghost"}" data-lv="${i}" style="width:100%;">
-          Level ${L.id}: ${L.name}${levelsBest >= i ? "" : i > levelsBest ? " 🔒" : ""}
-        </button>`
-    ).join("");
+    const levelCards = LEVELS.map((L, i) => {
+      const locked = i > levelsBest;
+      return `<button class="pr-lvl-btn ${locked ? "locked" : ""}" data-lv="${i}" type="button" ${
+        locked ? "disabled" : ""
+      } title="${L.name}">${locked ? "🔒" : L.id}</button>`;
+    }).join("");
     showOverlay({
       title: "Palace Runner",
       body: `
-        <p>Escape the moonlit sandstone palace. Run, jump, hang from ledges, open gates with pressure plates, and duel guards with your sword.</p>
-        <p><strong>Level 1 tip:</strong> Stand on the glowing gray plate to open the gate, walk right into the next room, then enter the golden EXIT door.</p>
-        <p><strong>Controls:</strong> Arrows/WASD move · Space/Up jump · Down/X fight · Shift careful step</p>
-        <p>Best escape: <strong>${best ? engine.formatTime(best) : "—"}</strong> · Levels cleared: <strong>${levelsBest}</strong></p>
-        <div class="pr-stack">${levelCards}</div>
+        <p>Escape the moonlit sandstone palace across <strong>${LEVELS.length} levels</strong>. Follow the yellow arrow — plates open gates, then find the golden EXIT.</p>
+        <p><strong>Controls:</strong> Arrows/WASD move · Space/Up jump · Down/X fight</p>
+        <p>Best escape: <strong>${best ? engine.formatTime(best) : "—"}</strong> · Levels cleared: <strong>${levelsBest}</strong> / ${LEVELS.length}</p>
+        <p class="pr-level-pick-label">Pick a level</p>
+        <div class="pr-level-grid">${levelCards}</div>
       `,
       buttons: [
         {
@@ -217,6 +220,21 @@ export async function mountPalaceRunnerGame({ container, onExitToHome }) {
     if (ev.type === "levelClear") {
       levelsBest = Math.max(levelsBest, ev.level);
       await saveGameScores("palace-runner", { levels: levelsBest, best });
+      showOverlay({
+        title: `Level ${ev.clearedId} Clear!`,
+        body: `<p>Nice escape. Next up: <strong>Level ${ev.nextId}/${ev.total}</strong> — ${ev.nextName}.</p>`,
+        buttons: [
+          {
+            label: `Play Level ${ev.nextId}`,
+            onClick: () => {
+              engine.advanceToNextLevel();
+              syncHud();
+              canvas.focus({ preventScroll: true });
+            },
+          },
+          { label: "Menu", ghost: true, onClick: () => showMenu() },
+        ],
+      });
     }
     if (ev.type === "win") {
       levelsBest = Math.max(levelsBest, ev.levels);
@@ -224,7 +242,7 @@ export async function mountPalaceRunnerGame({ container, onExitToHome }) {
       await saveGameScores("palace-runner", { best, levels: levelsBest });
       showOverlay({
         title: "You Escaped!",
-        body: `<p>Moonlight on the balcony — freedom! Time <strong>${engine.formatTime(
+        body: `<p>You cleared all <strong>${LEVELS.length}</strong> palace levels! Time <strong>${engine.formatTime(
           ev.clearTime
         )}</strong>.</p>`,
         buttons: [

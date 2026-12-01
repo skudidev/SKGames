@@ -30,6 +30,7 @@ DEFAULT_GAMES: dict[str, dict[str, float | int]] = {
     "island-adventure": {"score": 0},
     "mini-sports-arena": {"score": 0, "best": 0},
     "palace-runner": {"best": 0, "levels": 0},
+    "neon-bay": {"score": 0, "missions": 0},
 }
 
 KNOWN_GAMES = set(DEFAULT_GAMES.keys())
@@ -145,7 +146,7 @@ class UserScoresService:
                     current["best"] = max(float(current.get("best") or 0), num)
                     if float(current["best"]).is_integer():
                         current["best"] = int(current["best"])
-                elif field in ("score", "stars", "levels"):
+                elif field in ("score", "stars", "levels", "missions"):
                     current[field] = int(max(float(current.get(field) or 0), num))
                 else:
                     current[field] = int(num) if float(num).is_integer() else round(num, 3)

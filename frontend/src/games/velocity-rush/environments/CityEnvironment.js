@@ -160,6 +160,7 @@ export function buildCityEnvironment({ spline, trackSpec, graphicsQuality = "med
   disposables.push(poleGeo, armGeo, bulbGeo, poleMat, bulbMat);
 
   const step = graphicsQuality === "low" ? 28 : 16;
+  let lightBudget = graphicsQuality === "high" ? 18 : graphicsQuality === "medium" ? 10 : 0;
   for (let i = 0; i < spline.samples.length; i += step) {
     const s = spline.samples[i];
     const side = (i / step) % 2 === 0 ? 1 : -1;
@@ -178,6 +179,13 @@ export function buildCityEnvironment({ spline, trackSpec, graphicsQuality = "med
     const bulb = new THREE.Mesh(bulbGeo, bulbMat);
     bulb.position.set(0, 6.2, 1.35);
     lampGroup.add(pole, arm, bulb);
+
+    if (lightBudget > 0 && i % (step * 3) === 0) {
+      const glow = new THREE.PointLight(0xffe08a, 1.35, 28, 2);
+      glow.position.set(0, 6.1, 1.35);
+      lampGroup.add(glow);
+      lightBudget -= 1;
+    }
     group.add(lampGroup);
   }
 

@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "revision": 9,
+  "revision": 12,
   "selected_car_id": "phantom-v12",
-  "points": 907,
-  "races_completed": 4,
-  "wins": 3,
-  "podiums": 4,
+  "points": 1177,
+  "races_completed": 6,
+  "wins": 4,
+  "podiums": 6,
   "tracks_completed": [
     "snow-valley",
     "neon-city",
@@ -20,21 +20,21 @@
     "snow-valley": 26.133,
     "neon-city": 20.7,
     "tropical-island": 24.933,
-    "crystal-lake": 25.15
+    "crystal-lake": 22.433
   },
   "settings": {
     "graphics_quality": "high",
     "show_fps": true,
     "camera_distance": 1.5,
-    "steering_assist": false,
+    "steering_assist": true,
     "audio": {
       "muted": false,
       "master_volume": 0.75,
       "engine_volume": 0.7,
-      "music_volume": 0.55,
-      "ambient_volume": 0.6,
+      "music_volume": 0.0,
+      "ambient_volume": 1.0,
       "sfx_volume": 1.0
     }
   },
-  "updated_at": "2026-11-23T19:19:49.951105+00:00"
+  "updated_at": "2026-11-28T22:45:14.322602+00:00"
 }

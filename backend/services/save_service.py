@@ -51,21 +51,28 @@ class SaveService:
                 world_id, chunk_delta.chunk_x, chunk_delta.chunk_z
             )
             existing_changes: dict[str, int] = {}
+            existing_depth: dict[str, dict[str, int]] = {}
             if chunk_file.exists():
                 raw = self.storage.read_json_with_backup(chunk_file)
                 migrated = migrate_chunk_dict(raw)
                 try:
                     existing_chunk = ChunkData.model_validate(migrated)
                     existing_changes = dict(existing_chunk.changes)
+                    existing_depth = {key: dict(layer) for key, layer in existing_chunk.depth_edits.items()}
                 except ValidationError as exc:
                     raise CorruptedDataError("Existing chunk file is corrupted") from exc
 
             existing_changes.update(chunk_delta.changes)
+            for section_key, edits in chunk_delta.depth_edits.items():
+                layer = dict(existing_depth.get(section_key, {}))
+                layer.update(edits)
+                existing_depth[section_key] = layer
             merged_chunk = ChunkData(
                 chunk_x=chunk_delta.chunk_x,
                 chunk_z=chunk_delta.chunk_z,
                 schema_version=CHUNK_SCHEMA_VERSION,
                 changes=existing_changes,
+                depth_edits=existing_depth,
             )
             self.storage.atomic_write_json(chunk_file, merged_chunk.model_dump())
             saved_chunks += 1
@@ -94,6 +101,8 @@ class SaveService:
             updates["missions"] = payload.missions
         if payload.tutorial_completed is not None:
             updates["tutorial_completed"] = payload.tutorial_completed
+        if payload.lives is not None:
+            updates["lives"] = payload.lives
 
         updated_world = current.model_copy(update=updates)
         self.storage.atomic_write_json(
@@ -117,7 +126,7 @@ class SaveService:
                 raw = self.storage.read_json_with_backup(file_path)
                 migrated = migrate_chunk_dict(raw)
                 chunk = ChunkData.model_validate(migrated)
-                if chunk.changes:
+                if chunk.changes or chunk.depth_edits:
                     chunks.append(chunk)
         return WorldExportBundle(
             exported_at=utc_now_iso(),
@@ -144,7 +153,7 @@ class SaveService:
 
         self.storage.ensure_world_dirs(new_world_id)
         for chunk in bundle.chunks:
-            if chunk.changes:
+            if chunk.changes or chunk.depth_edits:
                 chunk_file = self.storage.get_chunk_file(
                     new_world_id, chunk.chunk_x, chunk.chunk_z
                 )

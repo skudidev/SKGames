@@ -1,25 +1,25 @@
 {
-  "world_id": "bw_41ffbf7fd5b3",
+  "world_id": "bw_f2475a5a02e7",
   "name": "My Blockwood World",
-  "seed": 29786684,
+  "seed": 1136448,
   "game_mode": "creative",
-  "created_at": "2026-11-26T21:48:35.641707+00:00",
-  "updated_at": "2026-11-26T21:49:18.226478+00:00",
+  "created_at": "2026-11-28T22:42:57.366344+00:00",
+  "updated_at": "2026-11-28T23:21:07.276318+00:00",
   "schema_version": 1,
-  "revision": 3,
+  "revision": 52,
   "player": {
     "position": {
-      "x": 11.281,
-      "y": 36.001,
-      "z": 3.208
+      "x": 57.576,
+      "y": 29.0,
+      "z": 122.662
     },
     "rotation": {
-      "yaw": -2.2743,
-      "pitch": -0.1059
+      "yaw": 50.9376,
+      "pitch": -0.3858
     }
   },
   "inventory": {
-    "selected_slot": 0,
+    "selected_slot": 7,
     "hotbar": [
       {
         "block_id": 1,
@@ -30,11 +30,7 @@
         "count": 99
       },
       {
-        "block_id": 3,
-        "count": 99
-      },
-      {
-        "block_id": 11,
+        "block_id": 5,
         "count": 99
       },
       {
@@ -42,11 +38,15 @@
         "count": 99
       },
       {
-        "block_id": 12,
+        "block_id": 11,
         "count": 99
       },
       {
-        "block_id": 7,
+        "block_id": 22,
+        "count": 99
+      },
+      {
+        "block_id": 16,
         "count": 99
       },
       {
@@ -54,7 +54,7 @@
         "count": 99
       },
       {
-        "block_id": 19,
+        "block_id": 17,
         "count": 99
       }
     ],
@@ -171,7 +171,7 @@
   },
   "settings": {
     "graphics_quality": "medium",
-    "render_distance": 4,
+    "render_distance": 6,
     "mouse_sensitivity": 1.0,
     "sound_volume": 0.7,
     "ambient_sound": true,
@@ -183,25 +183,41 @@
     "chunk_size": 16
   },
   "day_night": {
-    "time_of_day": 0.4384,
+    "time_of_day": 0.3236,
     "cycle_enabled": true
   },
   "achievements": {
-    "unlocked": [],
+    "unlocked": [
+      "biome_explorer",
+      "build_home",
+      "bridge_builder",
+      "plant_garden"
+    ],
     "stats": {
-      "biomesDiscoveredCount": 1
+      "biomesDiscoveredCount": 2,
+      "blocksBroken": 629,
+      "totalBlocksPlaced": 664,
+      "bridgeBlocksPlaced": 17,
+      "buildingBlocksPlaced": 425,
+      "gardenBlocksPlaced": 16
     }
   },
   "missions": {
-    "completed": [],
+    "completed": [
+      "biome_explorer",
+      "build_home",
+      "bridge_builder",
+      "plant_garden"
+    ],
     "progress": {
-      "build_home": 0,
-      "plant_garden": 0,
+      "build_home": 425,
+      "plant_garden": 16,
       "sky_tower": 0,
-      "bridge_builder": 0,
-      "biome_explorer": 1,
+      "bridge_builder": 17,
+      "biome_explorer": 2,
       "craft_master": 0
     }
   },
-  "tutorial_completed": false
+  "tutorial_completed": false,
+  "lives": 5
 }

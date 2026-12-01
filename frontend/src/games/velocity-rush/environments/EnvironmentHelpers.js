@@ -171,7 +171,8 @@ export function createTrackAwareGround({
     map: detailTex,
     vertexColors: true,
     roughness,
-    metalness
+    metalness,
+    envMapIntensity: 0.55
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;

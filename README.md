@@ -6,8 +6,8 @@ A locally hosted, kid-friendly (ages 8–12) 3D gaming platform built with **Pyt
 
 ## Features
 
-- **Extensible Game Hub**: Displays all 10 playable games with original local SVG artwork.
-  - **Playable**: *Blockwood*, *Velocity Rush 3D*, *Puzzle Workshop*, *Sky Rally*, *Logic Lab*, *Island Adventure*, *Mini Sports Arena*, *Palace Runner*
+- **Extensible Game Hub**: Displays all playable games with original local SVG artwork.
+  - **Playable**: *Blockwood*, *Velocity Rush 3D*, *Puzzle Workshop*, *Sky Rally*, *Logic Lab*, *Island Adventure*, *Mini Sports Arena*, *Palace Runner*, *Neon Bay*
 - **Blockwood — Build & Explore (3D Voxel Sandbox)**:
   - **Creative & Adventure Modes**: Unlimited building in Creative Mode, or gather blocks and craft recipes in Adventure Mode.
   - **Seeded Procedural Worlds**: Deterministic terrain with rolling hills, mountains, meadows, forests, deserts, snowy regions, lakes, rivers, trees, wildflowers, mushrooms, and rocks.

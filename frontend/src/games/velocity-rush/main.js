@@ -348,7 +348,7 @@ export async function mountVelocityRushGame({ container, onExitToHome }) {
 
     const particles = new ParticleManager({
       scene: engine.scene,
-      maxParticles: gfx === "low" ? 60 : 140
+      maxParticles: gfx === "low" ? 100 : gfx === "high" ? 280 : 200
     });
 
     const grid = RaceManager.createGrid(
@@ -449,6 +449,20 @@ export async function mountVelocityRushGame({ container, onExitToHome }) {
           else hud.showEventToast(`✓ Lap ${ev.completedLap} Complete!`, 1400);
         } else if (ev.type === "collision") {
           audio.sfx?.playCollision();
+          const intensity = ev.intensity || 10;
+          particles.emitCollisionBurst(
+            ev.x || playerPhysics.x,
+            ev.y || playerPhysics.y + 0.5,
+            ev.z || playerPhysics.z,
+            intensity,
+            Boolean(ev.flipped)
+          );
+          if (ev.involvesPlayer) {
+            cameraMgr.addShake(ev.flipped ? 0.95 : Math.min(0.7, 0.22 + intensity * 0.028));
+          }
+          if (ev.flipped) {
+            hud.showEventToast("💥 FLIP-OUT!", 1200);
+          }
         } else if (ev.type === "position_up") {
           hud.showEventToast(`🚀 Moved into #${ev.position}!`, 1200);
         }
@@ -576,7 +590,7 @@ export async function mountVelocityRushGame({ container, onExitToHome }) {
     engine.startLoop((dt, totalTime) => {
       if (raceMgr.phase !== RACE_PHASES.PAUSED) {
         accum += dt;
-        const pInput = input.getDrivingInput();
+        const pInput = input.getDrivingInput(dt);
         while (accum >= FIXED_DT) {
           raceMgr.step(FIXED_DT, pInput, aiController);
           accum -= FIXED_DT;
@@ -589,6 +603,28 @@ export async function mountVelocityRushGame({ container, onExitToHome }) {
 
         if (raceMgr.phase === RACE_PHASES.RACING) {
           particles.emitTireEffect(playerPhysics);
+          particles.emitFlipTrail(playerPhysics);
+          for (const driver of aiController.drivers) {
+            particles.emitFlipTrail(driver.physics);
+            if (driver.physics.justCollided && driver.physics.isFlipping) {
+              particles.emitCollisionBurst(
+                driver.physics.x,
+                driver.physics.y + 0.4,
+                driver.physics.z,
+                driver.physics.collisionIntensity || 12,
+                true
+              );
+            }
+          }
+          if (playerPhysics.justCollided && playerPhysics.isFlipping) {
+            particles.emitCollisionBurst(
+              playerPhysics.x,
+              playerPhysics.y + 0.4,
+              playerPhysics.z,
+              playerPhysics.collisionIntensity || 12,
+              true
+            );
+          }
         }
         particles.update(dt);
       }

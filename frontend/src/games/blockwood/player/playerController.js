@@ -3,7 +3,7 @@
  * - PointerLock camera look with configurable mouse sensitivity
  * - Smooth WASD + Shift sprint + Space jump + Gravity
  * - Axis-by-axis AABB collision against solid blocks
- * - Water swimming buoyancy & world-boundary / void safety
+ * - Water swimming buoyancy and void safety
  */
 
 import * as THREE from "three";
@@ -19,12 +19,13 @@ const WALK_SPEED = 5.4;
 const SPRINT_SPEED = 8.3;
 
 export class PlayerController {
-  constructor({ camera, domElement, worldManager, initialPlayer, sensitivity = 1.0, onStep }) {
+  constructor({ camera, domElement, worldManager, initialPlayer, sensitivity = 1.0, onStep, onHazard }) {
     this.camera = camera;
     this.domElement = domElement;
     this.world = worldManager;
     this.sensitivity = sensitivity;
     this.onStep = onStep || (() => {});
+    this.onHazard = onHazard || (() => {});
 
     this.position = new THREE.Vector3(
       initialPlayer?.position?.x ?? 8.5,
@@ -34,6 +35,10 @@ export class PlayerController {
     this.velocity = new THREE.Vector3(0, 0, 0);
     this.yaw = initialPlayer?.rotation?.yaw ?? 0;
     this.pitch = initialPlayer?.rotation?.pitch ?? -0.1;
+    this.airbornePeak = this.position.y;
+    this.wasAirborne = false;
+    this.drownTime = 0;
+    this.hazardLock = 0;
 
     this.onGround = false;
     this.inWater = false;
@@ -42,6 +47,12 @@ export class PlayerController {
     this.touchMove = { forward: 0, right: 0, jump: false, sprint: false };
     this.pointerLocked = false;
     this.enabled = false;
+    this.viewYaw = this.yaw;
+    this.viewPitch = this.pitch;
+    this.viewY = this.position.y;
+    this.bobPhase = 0;
+    this.bobAmp = 0;
+    this._didStep = false;
 
     this._forward = new THREE.Vector3();
     this._right = new THREE.Vector3();
@@ -186,12 +197,13 @@ export class PlayerController {
 
     const sprinting =
       this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") || this.touchMove.sprint;
-    const targetSpeed = (sprinting ? SPRINT_SPEED : WALK_SPEED) * (this.inWater ? 0.65 : 1.0);
+    const targetSpeed = (sprinting ? SPRINT_SPEED : WALK_SPEED) * (this.inWater ? 0.62 : 1.0);
 
-    // Smooth horizontal acceleration
-    const accel = this.onGround ? 14 : 7;
-    this.velocity.x += (this._moveDir.x * targetSpeed - this.velocity.x) * Math.min(1, accel * clampedDt);
-    this.velocity.z += (this._moveDir.z * targetSpeed - this.velocity.z) * Math.min(1, accel * clampedDt);
+    const hasInput = this._moveDir.lengthSq() > 0.0001;
+    const rate = !hasInput ? 6.5 : this.onGround || this.inWater ? 7.2 : 3.2;
+    const blend = 1 - Math.exp(-rate * clampedDt);
+    this.velocity.x += (this._moveDir.x * targetSpeed - this.velocity.x) * blend;
+    this.velocity.z += (this._moveDir.z * targetSpeed - this.velocity.z) * blend;
 
     const jumping = this.keys.has("Space") || this.touchMove.jump;
 
@@ -210,21 +222,9 @@ export class PlayerController {
       }
     }
 
-    // Move X
-    const nextX = this.position.x + this.velocity.x * clampedDt;
-    if (!this.collidesAt(nextX, this.position.y, this.position.z)) {
-      this.position.x = nextX;
-    } else {
-      this.velocity.x = 0;
-    }
-
-    // Move Z
-    const nextZ = this.position.z + this.velocity.z * clampedDt;
-    if (!this.collidesAt(this.position.x, this.position.y, nextZ)) {
-      this.position.z = nextZ;
-    } else {
-      this.velocity.z = 0;
-    }
+    this._didStep = false;
+    this._tryAxis("x", this.velocity.x * clampedDt);
+    this._tryAxis("z", this.velocity.z * clampedDt);
 
     // Move Y
     const nextY = this.position.y + this.velocity.y * clampedDt;
@@ -238,16 +238,42 @@ export class PlayerController {
       this.velocity.y = 0;
     }
 
-    // World boundary clamping
-    const bounds = this.world.getWorldBlockBounds();
-    this.position.x = Math.max(bounds.minX, Math.min(bounds.maxX, this.position.x));
-    this.position.z = Math.max(bounds.minZ, Math.min(bounds.maxZ, this.position.z));
-
-    // Void safety rescue
-    if (this.position.y < -3 || this.position.y > CHUNK_HEIGHT + 40) {
+    // Sky rescue only. The ground keeps generating downward, so falling never ends the world.
+    if (this.position.y > CHUNK_HEIGHT + 40) {
       const safe = findSafeSpawnPoint(this.world.seed, this.world.biomePreference);
-      this.position.set(safe.x, safe.y, safe.z);
-      this.velocity.set(0, 0, 0);
+      this.recoverAt(safe.x, safe.y, safe.z);
+    }
+
+    if (!this.onGround) {
+      this.airbornePeak = Math.max(this.airbornePeak, this.position.y);
+      this.wasAirborne = true;
+    } else if (this.wasAirborne) {
+      const fallen = this.airbornePeak - this.position.y;
+      this.wasAirborne = false;
+      this.airbornePeak = this.position.y;
+      if (fallen >= 7 && this.hazardLock <= 0) {
+        this.hazardLock = 1.5;
+        this.onHazard("fall");
+      }
+    } else {
+      this.airbornePeak = this.position.y;
+    }
+
+    if (this.hazardLock > 0) this.hazardLock -= clampedDt;
+    const headBlock = this.world.getBlock(
+      Math.floor(this.position.x),
+      Math.floor(this.position.y + 1.35),
+      Math.floor(this.position.z)
+    );
+    if (headBlock === 6) {
+      this.drownTime += clampedDt;
+      if (this.drownTime >= 6 && this.hazardLock <= 0) {
+        this.drownTime = 0;
+        this.hazardLock = 1.5;
+        this.onHazard("drown");
+      }
+    } else {
+      this.drownTime = 0;
     }
 
     // Footstep sound trigger
@@ -265,14 +291,80 @@ export class PlayerController {
       }
     }
 
-    this.syncCamera();
+    this.syncCamera(clampedDt);
   }
 
-  syncCamera() {
-    this.camera.position.set(this.position.x, this.position.y + EYE_HEIGHT, this.position.z);
+  _tryAxis(axis, delta) {
+    if (delta === 0) return;
+    const previous = this.position[axis];
+    this.position[axis] = previous + delta;
+    if (!this.collidesAt(this.position.x, this.position.y, this.position.z)) return;
+
+    const canStep = !this._didStep && !this.inWater && (this.onGround || this.velocity.y <= 0);
+    if (canStep) {
+      const lifted = this.position.y + 1.02;
+      if (!this.collidesAt(this.position.x, lifted, this.position.z)) {
+        this.position.y = lifted;
+        this._didStep = true;
+        this.velocity.y = 0;
+        this.onGround = true;
+        return;
+      }
+    }
+
+    this.position[axis] = previous;
+    this.velocity[axis] = 0;
+  }
+
+  recoverAt(x, y, z) {
+    this.position.set(x, y, z);
+    this.velocity.set(0, 0, 0);
+    this.viewY = y;
+    this.airbornePeak = y;
+    this.wasAirborne = false;
+    this.drownTime = 0;
+    this.hazardLock = 2;
+    this.onGround = false;
+    this.syncCamera(0);
+  }
+
+  syncCamera(dt = 0) {
+    if (dt > 0) {
+      const lookBlend = 1 - Math.exp(-22 * dt);
+      this.viewYaw += (this.yaw - this.viewYaw) * lookBlend;
+      this.viewPitch += (this.pitch - this.viewPitch) * lookBlend;
+      const yBlend = 1 - Math.exp(-16 * dt);
+      this.viewY += (this.position.y - this.viewY) * yBlend;
+      const lag = this.viewY - this.position.y;
+      const maxLag = 0.14;
+      if (lag > maxLag) this.viewY = this.position.y + maxLag;
+      if (lag < -maxLag) this.viewY = this.position.y - maxLag;
+
+      const speed = Math.hypot(this.velocity.x, this.velocity.z);
+      const bobTarget = this.onGround && speed > 0.45 ? 1 : 0;
+      this.bobAmp += (bobTarget - this.bobAmp) * (1 - Math.exp(-6 * dt));
+      this.bobPhase += speed * dt * 1.45;
+    } else {
+      this.viewYaw = this.yaw;
+      this.viewPitch = this.pitch;
+      this.viewY = this.position.y;
+    }
+
+    const bob = Math.sin(this.bobPhase) * 0.03 * this.bobAmp;
+    this.camera.position.set(this.position.x, this.viewY + EYE_HEIGHT + bob, this.position.z);
     this.camera.rotation.order = "YXZ";
-    this.camera.rotation.y = this.yaw;
-    this.camera.rotation.x = this.pitch;
+    this.camera.rotation.y = this.viewYaw;
+    this.camera.rotation.x = this.viewPitch;
+    this.camera.rotation.z = Math.sin(this.bobPhase) * 0.005 * this.bobAmp;
+
+    const sprinting =
+      this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") || this.touchMove.sprint;
+    const speed = Math.hypot(this.velocity.x, this.velocity.z);
+    const targetFov = sprinting && speed > 2 ? 76 : 70;
+    if (dt > 0 && Math.abs(this.camera.fov - targetFov) > 0.04) {
+      this.camera.fov += (targetFov - this.camera.fov) * (1 - Math.exp(-5 * dt));
+      this.camera.updateProjectionMatrix();
+    }
   }
 
   getLookDirection() {

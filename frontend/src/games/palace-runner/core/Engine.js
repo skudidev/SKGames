@@ -2,12 +2,12 @@ import { TILE, ROOM_W, ROOM_H } from "./Physics.js";
 import { Input } from "./Input.js";
 import { Prince } from "../entities/Prince.js";
 import { Guard } from "../entities/Guard.js";
-import { LEVELS, findSpawn } from "../world/levels.js";
+import { LEVELS, findSpawn, roomLabel } from "../world/levels.js";
 import { drawBackdrop, drawRoomTiles, drawPrince, drawGuard, drawGuidance } from "../render/Sprites.js";
 import { resolvePrinceStrikes } from "../combat/SwordFight.js";
 import { Sfx } from "../audio/Sfx.js";
 
-const TIME_LIMIT = 25 * 60; // generous timer for kids
+const TIME_LIMIT = 180 * 60; // long campaign timer for 50 levels
 
 export class Engine {
   constructor({ canvas, onEvent }) {
@@ -26,6 +26,8 @@ export class Engine {
     this.links = {};
     this.roomHint = "";
     this.roomObjective = "";
+    this.roomNum = 1;
+    this.roomTotal = 1;
     this.prince = new Prince(96, 288);
     this.guards = [];
     this.particles = [];
@@ -72,6 +74,9 @@ export class Engine {
     this.gateDefs = room.gates || [];
     this.roomHint = room.hint || level.hint || "";
     this.roomObjective = room.objective || "";
+    const label = roomLabel(level, key);
+    this.roomNum = label.roomNum;
+    this.roomTotal = label.roomTotal;
     this.gatesOpen = new Set();
     this.looseTimers = new Map();
     this.particles = [];
@@ -203,14 +208,30 @@ export class Engine {
   completeLevel() {
     this.levelsCleared = Math.max(this.levelsCleared, this.levelIndex + 1);
     this.sfx.win();
+    // Bonus time between palace floors
+    this.elapsed = Math.max(0, this.elapsed - 60);
     if (this.levelIndex >= LEVELS.length - 1) {
       this.mode = "win";
       const clearTime = this.elapsed;
       this.onEvent({ type: "win", clearTime, levels: this.levelsCleared });
     } else {
-      this.onEvent({ type: "levelClear", level: this.levelIndex + 1 });
-      this.loadLevel(this.levelIndex + 1);
+      const nextIndex = this.levelIndex + 1;
+      const next = LEVELS[nextIndex];
+      this.mode = "levelClear";
+      this.onEvent({
+        type: "levelClear",
+        level: nextIndex,
+        clearedId: this.levelIndex + 1,
+        nextId: next.id,
+        nextName: next.name,
+        total: LEVELS.length,
+      });
     }
+  }
+
+  advanceToNextLevel() {
+    if (this.levelIndex >= LEVELS.length - 1) return;
+    this.loadLevel(this.levelIndex + 1);
   }
 
   killPrince(reason) {

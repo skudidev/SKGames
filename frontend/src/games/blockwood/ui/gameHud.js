@@ -36,10 +36,11 @@ export class GameHud {
         <div class="bw-hud-group">
           <div class="bw-hud-pill">
             <span>🌍 ${escapeHtml(worldData.name)}</span>
-            <span style="opacity:0.75;">(${worldData.game_mode === "creative" ? "Creative" : "Adventure"})</span>
+            <span style="opacity:0.75;">(${worldData.game_mode === "creative" ? "Creative" : "Survival"})</span>
           </div>
           <div class="bw-hud-pill" id="bw-biome-pill">Biome: Meadow</div>
           <div class="bw-hud-pill" id="bw-time-pill">☀️ Daytime</div>
+          <div class="bw-hud-pill" id="bw-lives-pill" style="display:none;">♥♥♥♥♥</div>
           <div class="bw-hud-pill" id="bw-save-pill">
             <span class="bw-save-dot" id="bw-save-dot"></span>
             <span id="bw-save-text">Saved</span>
@@ -69,6 +70,7 @@ export class GameHud {
     this.crosshairEl = this.root.querySelector("#bw-crosshair");
     this.biomePill = this.root.querySelector("#bw-biome-pill");
     this.timePill = this.root.querySelector("#bw-time-pill");
+    this.livesPill = this.root.querySelector("#bw-lives-pill");
     this.saveDot = this.root.querySelector("#bw-save-dot");
     this.saveText = this.root.querySelector("#bw-save-text");
     this.hotbarEl = this.root.querySelector("#bw-hotbar");
@@ -126,6 +128,26 @@ export class GameHud {
       this.saveDot.classList.add("error");
       this.saveText.textContent = detail || "Save failed";
     }
+  }
+
+  setLives(lives, maxLives = 5) {
+    const safeLives = Math.max(0, lives);
+    const hearts = [];
+    for (let i = 0; i < maxLives; i++) hearts.push(i < safeLives ? "♥" : "♡");
+    this.livesPill.textContent = hearts.join("");
+    this.livesPill.style.display = "inline-flex";
+    this.livesPill.style.color = safeLives > 0 ? "#fb7185" : "#94a3b8";
+    this.livesPill.title = `${safeLives} ${safeLives === 1 ? "life" : "lives"} left`;
+  }
+
+  showLifeLost(livesLeft) {
+    const toast = document.createElement("div");
+    toast.className = "bw-achievement-toast";
+    toast.textContent = livesLeft > 0
+      ? `You lost a life. ${livesLeft} remaining.`
+      : "No lives left.";
+    this.toastHost.appendChild(toast);
+    setTimeout(() => toast.remove(), 3200);
   }
 
   showAchievementToast(mission) {
@@ -195,13 +217,28 @@ export class GameHud {
             Press <strong>Esc</strong> anytime to pause or open the menu.
           </p>
           <div style="background:#f1f5f9;border-radius:16px;padding:12px 14px;text-align:left;font-size:0.86rem;line-height:1.6;margin-bottom:18px;">
-            <strong>Desktop:</strong> WASD Move • Space Jump • Left/Right Click Break/Place<br/>
+            <strong>Desktop:</strong> WASD Move • Space Jump • Left/Right Click Break/Place • T Tutorial<br/>
             <strong>Touch / iPad:</strong> Left Thumbstick Move • Drag Screen Look • Break/Place Buttons
           </div>
           <button class="btn btn-primary" id="bw-start-play-btn" style="width:100%;">▶ Tap or Click to Start Playing</button>
         </div>
       `;
       overlay.querySelector("#bw-start-play-btn").addEventListener("click", () => {
+        this.closeModalsAndResume();
+      });
+    } else if (this.activeModal === "gameover") {
+      overlay.innerHTML = `
+        <div class="bw-panel bw-panel-narrow" style="text-align:center;">
+          <h2 style="margin:0 0 8px;font-size:1.6rem;font-weight:900;">Out of Lives</h2>
+          <p style="margin:0 0 18px;color:#475569;line-height:1.5;">
+            A long fall or too long underwater used up your last life.
+            Your builds are still here.
+          </p>
+          <button class="btn btn-primary" id="bw-lives-retry" style="width:100%;">▶ Try Again</button>
+        </div>
+      `;
+      overlay.querySelector("#bw-lives-retry").addEventListener("click", () => {
+        this.callbacks.onRestoreLives?.();
         this.closeModalsAndResume();
       });
     } else if (this.activeModal === "pause") {
@@ -497,8 +534,8 @@ export class GameHud {
             <label for="st-gfx">Graphics Quality</label>
             <select id="st-gfx">
               <option value="low" ${s.graphics_quality === "low" ? "selected" : ""}>Low (Best for older laptops)</option>
-              <option value="medium" ${s.graphics_quality === "medium" ? "selected" : ""}>Medium (Smooth + AO)</option>
-              <option value="high" ${s.graphics_quality === "high" ? "selected" : ""}>High (Shadows + High Detail)</option>
+              <option value="medium" ${s.graphics_quality === "medium" ? "selected" : ""}>Medium (Soft light + shadows)</option>
+              <option value="high" ${s.graphics_quality === "high" ? "selected" : ""}>High (Cinematic shadows)</option>
             </select>
           </div>
           <div class="field">
@@ -578,6 +615,7 @@ export class GameHud {
           <strong>Right Click</strong> — Place selected block<br/>
           <strong>1–9 or Scroll</strong> — Switch hotbar block<br/>
           <strong>E</strong> — Inventory • <strong>C</strong> — Crafting • <strong>M</strong> — Missions<br/>
+          <strong>T</strong> — Show or hide the tutorial<br/>
           <strong>Ctrl + S</strong> — Quick Save • <strong>Esc</strong> — Pause Menu
         </div>
         <div style="display:flex;justify-content:space-between;gap:10px;margin-top:16px;">

@@ -1,0 +1,180 @@
+{
+  "championship_id": "champ_f7e7ddd0e672",
+  "schema_version": 1,
+  "revision": 3,
+  "cup_id": "velocity-cup",
+  "cup_name": "Velocity Cup Championship",
+  "car_id": "phantom-v12",
+  "difficulty": "hard",
+  "competitors": 8,
+  "laps_per_race": 3,
+  "track_sequence": [
+    "neon-city",
+    "crystal-lake",
+    "alpine-mountain",
+    "golden-desert",
+    "tropical-island"
+  ],
+  "current_race_index": 2,
+  "completed": false,
+  "standings_points": {
+    "Player": 40,
+    "Turbo Tiger": 43,
+    "Captain Drift": 33,
+    "Lightning Leo": 22,
+    "Blue Falcon": 22,
+    "Rocket Racer": 14,
+    "Nitro Nova": 10,
+    "Speedy Fox": 12
+  },
+  "race_results": [
+    {
+      "race_index": 0,
+      "track_id": "neon-city",
+      "player_position": 3,
+      "points_awarded": 15,
+      "total_time_ms": 73933,
+      "standings": [
+        {
+          "name": "Turbo Tiger",
+          "car_id": "thunder-x",
+          "is_player": false,
+          "position": 1,
+          "total_time_ms": 72433,
+          "best_lap_ms": 23700
+        },
+        {
+          "name": "Captain Drift",
+          "car_id": "eclipse-gt",
+          "is_player": false,
+          "position": 2,
+          "total_time_ms": 73517,
+          "best_lap_ms": 23833
+        },
+        {
+          "name": "Player",
+          "car_id": "phantom-v12",
+          "is_player": true,
+          "position": 3,
+          "total_time_ms": 73933,
+          "best_lap_ms": 23400
+        },
+        {
+          "name": "Lightning Leo",
+          "car_id": "lightning-zx",
+          "is_player": false,
+          "position": 4,
+          "total_time_ms": 75733,
+          "best_lap_ms": 24450
+        },
+        {
+          "name": "Blue Falcon",
+          "car_id": "falcon-gt",
+          "is_player": false,
+          "position": 5,
+          "total_time_ms": 78155,
+          "best_lap_ms": 25533
+        },
+        {
+          "name": "Rocket Racer",
+          "car_id": "phantom-v12",
+          "is_player": false,
+          "position": 6,
+          "total_time_ms": 79195,
+          "best_lap_ms": 24833
+        },
+        {
+          "name": "Nitro Nova",
+          "car_id": "neon-bolt",
+          "is_player": false,
+          "position": 7,
+          "total_time_ms": 81402,
+          "best_lap_ms": 26967
+        },
+        {
+          "name": "Speedy Fox",
+          "car_id": "velocity-r",
+          "is_player": false,
+          "position": 8,
+          "total_time_ms": 82272,
+          "best_lap_ms": 26750
+        }
+      ]
+    },
+    {
+      "race_index": 1,
+      "track_id": "crystal-lake",
+      "player_position": 1,
+      "points_awarded": 25,
+      "total_time_ms": 72167,
+      "standings": [
+        {
+          "name": "Player",
+          "car_id": "phantom-v12",
+          "is_player": true,
+          "position": 1,
+          "total_time_ms": 72167,
+          "best_lap_ms": 22433
+        },
+        {
+          "name": "Turbo Tiger",
+          "car_id": "thunder-x",
+          "is_player": false,
+          "position": 2,
+          "total_time_ms": 92699,
+          "best_lap_ms": 30283
+        },
+        {
+          "name": "Captain Drift",
+          "car_id": "eclipse-gt",
+          "is_player": false,
+          "position": 3,
+          "total_time_ms": 92904,
+          "best_lap_ms": 31000
+        },
+        {
+          "name": "Blue Falcon",
+          "car_id": "falcon-gt",
+          "is_player": false,
+          "position": 4,
+          "total_time_ms": 96134,
+          "best_lap_ms": 32033
+        },
+        {
+          "name": "Lightning Leo",
+          "car_id": "lightning-zx",
+          "is_player": false,
+          "position": 5,
+          "total_time_ms": 98210,
+          "best_lap_ms": 32300
+        },
+        {
+          "name": "Speedy Fox",
+          "car_id": "velocity-r",
+          "is_player": false,
+          "position": 6,
+          "total_time_ms": 108692,
+          "best_lap_ms": 36850
+        },
+        {
+          "name": "Rocket Racer",
+          "car_id": "phantom-v12",
+          "is_player": false,
+          "position": 7,
+          "total_time_ms": 111816,
+          "best_lap_ms": 37667
+        },
+        {
+          "name": "Nitro Nova",
+          "car_id": "neon-bolt",
+          "is_player": false,
+          "position": 8,
+          "total_time_ms": 116569,
+          "best_lap_ms": 39050
+        }
+      ]
+    }
+  ],
+  "created_at": "2026-11-28T22:06:41.204063+00:00",
+  "updated_at": "2026-11-28T22:29:42.464487+00:00"
+}

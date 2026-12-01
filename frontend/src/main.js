@@ -17,6 +17,7 @@ import { mountLogicLabGame } from "./games/logic-lab/main.js";
 import { mountIslandAdventureGame } from "./games/island-adventure/main.js";
 import { mountMiniSportsArenaGame } from "./games/mini-sports-arena/main.js";
 import { mountPalaceRunnerGame } from "./games/palace-runner/main.js";
+import { mountNeonBayGame } from "./games/neon-bay/main.js";
 
 const appEl = document.getElementById("app");
 let activeCleanup = null;
@@ -30,6 +31,7 @@ const SIMPLE_GAME_MOUNTERS = {
   "/games/island-adventure": mountIslandAdventureGame,
   "/games/mini-sports-arena": mountMiniSportsArenaGame,
   "/games/palace-runner": mountPalaceRunnerGame,
+  "/games/neon-bay": mountNeonBayGame,
 };
 
 async function ensureAuthenticated() {

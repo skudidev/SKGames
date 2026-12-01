@@ -43,16 +43,17 @@ export function buildLakeEnvironment({ spline, trackSpec, graphicsQuality = "med
   waterGeo.rotateX(-Math.PI / 2);
   waterGeo.translate(95, 0.12, 15);
   const waterMat = new THREE.MeshPhysicalMaterial({
-    color: 0x0369a1,
+    color: 0x0284c7,
     normalMap: waterNormal,
-    normalScale: new THREE.Vector2(0.45, 0.45),
-    roughness: 0.08,
-    metalness: 0.22,
+    normalScale: new THREE.Vector2(0.55, 0.55),
+    roughness: 0.05,
+    metalness: 0.28,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
-    reflectivity: 0.95,
+    clearcoatRoughness: 0.04,
+    reflectivity: 1.0,
+    envMapIntensity: 1.35,
     transparent: true,
-    opacity: 0.9
+    opacity: 0.92
   });
   const water = new THREE.Mesh(waterGeo, waterMat);
   group.add(water);

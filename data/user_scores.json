@@ -36,8 +36,38 @@
         "best": 25
       },
       "palace-runner": {
-        "best": 0,
-        "levels": 0
+        "best": 43.716,
+        "levels": 5
+      },
+      "neon-bay": {
+        "score": 0,
+        "missions": 0
+      }
+    },
+    "67chrismas": {
+      "puzzle-workshop": {
+        "stars": 0
+      },
+      "sky-rally": {
+        "best": 0
+      },
+      "logic-lab": {
+        "score": 71
+      },
+      "island-adventure": {
+        "score": 590
+      },
+      "mini-sports-arena": {
+        "score": 469,
+        "best": 469
+      },
+      "palace-runner": {
+        "best": 19.366,
+        "levels": 7
+      },
+      "neon-bay": {
+        "score": 0,
+        "missions": 0
       }
     }
   }

@@ -68,6 +68,7 @@ export class RaceManager {
 
     this.lastPlayerPos = this.allRacers.length;
     this.lastBestLapMs = null;
+    this._collisionEventCool = 0;
   }
 
   static createGrid(trackData, competitors, startPosition) {
@@ -126,21 +127,37 @@ export class RaceManager {
       this.allRacers
     );
 
-    // Pairwise non-violent elastic bumper collisions
-    let playerCollided = false;
+    // Pairwise collisions — hard hits flip the impacted car off the road
+    let bestCollision = null;
     for (let i = 0; i < this.allRacers.length; i++) {
       for (let j = i + 1; j < this.allRacers.length; j++) {
-        const hit = VehiclePhysics.resolveCarCollision(
-          this.allRacers[i].physics,
-          this.allRacers[j].physics
-        );
-        if (hit && (this.allRacers[i].isPlayer || this.allRacers[j].isPlayer)) {
-          playerCollided = true;
+        const ri = this.allRacers[i];
+        const rj = this.allRacers[j];
+        const result = VehiclePhysics.resolveCarCollision(ri.physics, rj.physics, {
+          aIsPlayer: ri.isPlayer,
+          bIsPlayer: rj.isPlayer
+        });
+        if (!result.hit) continue;
+        if (!bestCollision || result.intensity > bestCollision.intensity) {
+          bestCollision = {
+            ...result,
+            involvesPlayer: ri.isPlayer || rj.isPlayer
+          };
         }
       }
     }
-    if (playerCollided) {
-      this.onRaceEvent({ type: "collision" });
+    if (this._collisionEventCool > 0) this._collisionEventCool -= dt;
+    if (bestCollision && (bestCollision.flipped || this._collisionEventCool <= 0)) {
+      this._collisionEventCool = bestCollision.flipped ? 0.9 : 0.32;
+      this.onRaceEvent({
+        type: "collision",
+        intensity: bestCollision.intensity,
+        flipped: bestCollision.flipped,
+        involvesPlayer: bestCollision.involvesPlayer,
+        x: bestCollision.flipX,
+        y: bestCollision.flipY,
+        z: bestCollision.flipZ
+      });
     }
 
     // Update checkpoints & laps for all racers

@@ -10,6 +10,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from backend.models.world import MAX_CHUNK_COORD
+
 _WORLD_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{4,64}$")
 
 
@@ -42,7 +44,7 @@ class StorageService:
         return world_id
 
     def validate_chunk_coords(self, chunk_x: int, chunk_z: int) -> tuple[int, int]:
-        if not (-512 <= chunk_x <= 512 and -512 <= chunk_z <= 512):
+        if not (-MAX_CHUNK_COORD <= chunk_x <= MAX_CHUNK_COORD and -MAX_CHUNK_COORD <= chunk_z <= MAX_CHUNK_COORD):
             raise InvalidIdentifierError("Chunk coordinates out of supported range")
         return chunk_x, chunk_z
 

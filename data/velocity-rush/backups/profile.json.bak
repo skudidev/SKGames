@@ -1,15 +1,16 @@
 {
   "schema_version": 1,
-  "revision": 8,
+  "revision": 11,
   "selected_car_id": "phantom-v12",
-  "points": 770,
-  "races_completed": 3,
-  "wins": 3,
-  "podiums": 3,
+  "points": 1177,
+  "races_completed": 6,
+  "wins": 4,
+  "podiums": 6,
   "tracks_completed": [
     "snow-valley",
     "neon-city",
-    "tropical-island"
+    "tropical-island",
+    "crystal-lake"
   ],
   "cars_driven": [
     "phantom-v12"
@@ -18,7 +19,8 @@
   "best_laps": {
     "snow-valley": 26.133,
     "neon-city": 20.7,
-    "tropical-island": 24.933
+    "tropical-island": 24.933,
+    "crystal-lake": 22.433
   },
   "settings": {
     "graphics_quality": "high",
@@ -34,5 +36,5 @@
       "sfx_volume": 1.0
     }
   },
-  "updated_at": "2026-11-15T00:20:58.219199+00:00"
+  "updated_at": "2026-11-28T22:29:42.314941+00:00"
 }

@@ -13,15 +13,17 @@ export class GameEngine {
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: graphicsQuality !== "low",
-      powerPreference: "high-performance"
+      powerPreference: "high-performance",
+      alpha: false
     });
     this.setGraphicsQuality(graphicsQuality);
     this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 1.16;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.2, 700);
+    this.camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.2, 900);
     this._envTarget = null;
 
     this._onResize = () => {

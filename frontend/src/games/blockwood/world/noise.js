@@ -21,6 +21,17 @@ export function hashCoords2D(x, z, seed) {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
+export function hashCoords3D(x, y, z, seed) {
+  let n =
+    Math.imul(x | 0, 374761393) +
+    Math.imul(y | 0, 668265263) +
+    Math.imul(z | 0, 1274126177) +
+    Math.imul(seed | 0, 1442695041);
+  n = (n ^ (n >>> 13)) | 0;
+  n = Math.imul(n, 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
 function fade(t) {
   return t * t * t * (t * (t * 6 - 15) + 10);
 }
@@ -44,6 +55,22 @@ export function valueNoise2D(x, z, seed) {
   const v11 = hashCoords2D(xi + 1, zi + 1, seed);
 
   return lerp(lerp(v00, v10, u), lerp(v01, v11, u), v);
+}
+
+export function valueNoise3D(x, y, z, seed) {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const zi = Math.floor(z);
+  const u = fade(x - xi);
+  const v = fade(y - yi);
+  const w = fade(z - zi);
+
+  const sample = (dx, dy, dz) => hashCoords3D(xi + dx, yi + dy, zi + dz, seed);
+  const x00 = lerp(sample(0, 0, 0), sample(1, 0, 0), u);
+  const x10 = lerp(sample(0, 1, 0), sample(1, 1, 0), u);
+  const x01 = lerp(sample(0, 0, 1), sample(1, 0, 1), u);
+  const x11 = lerp(sample(0, 1, 1), sample(1, 1, 1), u);
+  return lerp(lerp(x00, x10, v), lerp(x01, x11, v), w);
 }
 
 export function fbm2D(x, z, seed, octaves = 4, persistence = 0.5, lacunarity = 2.0) {

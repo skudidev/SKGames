@@ -36,11 +36,12 @@ export function buildSnowEnvironment({ spline, trackSpec, graphicsQuality = "med
   const iceGeo = new THREE.CircleGeometry(92, 40);
   iceGeo.rotateX(-Math.PI / 2);
   const iceMat = new THREE.MeshPhysicalMaterial({
-    color: 0xbae6fd,
-    roughness: 0.08,
-    metalness: 0.25,
+    color: 0xcff4ff,
+    roughness: 0.05,
+    metalness: 0.32,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.05
+    clearcoatRoughness: 0.03,
+    envMapIntensity: 1.45
   });
   const ice = new THREE.Mesh(iceGeo, iceMat);
   ice.position.set(105, 0.1, 10);

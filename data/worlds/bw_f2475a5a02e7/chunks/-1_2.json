@@ -1,0 +1,9 @@
+{
+  "chunk_x": -1,
+  "chunk_z": 2,
+  "schema_version": 1,
+  "changes": {
+    "15,30,0": 1,
+    "14,29,1": 1
+  }
+}

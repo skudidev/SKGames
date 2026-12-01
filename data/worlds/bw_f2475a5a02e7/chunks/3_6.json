@@ -1,0 +1,10 @@
+{
+  "chunk_x": 3,
+  "chunk_z": 6,
+  "schema_version": 1,
+  "changes": {
+    "10,2,15": 0,
+    "10,1,15": 0
+  },
+  "depth_edits": {}
+}

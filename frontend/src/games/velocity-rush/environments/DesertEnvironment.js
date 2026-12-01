@@ -31,8 +31,18 @@ export function buildDesertEnvironment({ spline, trackSpec, graphicsQuality = "m
   // Stratified 2-Tier Sandstone Canyon Mesas
   const mesaBaseGeo = new THREE.CylinderGeometry(10, 14, 14, 8);
   const mesaTopGeo = new THREE.CylinderGeometry(6.5, 9, 8, 8);
-  const mesaMat1 = new THREE.MeshStandardMaterial({ color: 0xb94e2c, roughness: 0.92 });
-  const mesaMat2 = new THREE.MeshStandardMaterial({ color: 0xd97342, roughness: 0.9 });
+  const mesaMat1 = new THREE.MeshStandardMaterial({
+    color: 0xb94e2c,
+    roughness: 0.88,
+    metalness: 0.08,
+    envMapIntensity: 0.45
+  });
+  const mesaMat2 = new THREE.MeshStandardMaterial({
+    color: 0xd97342,
+    roughness: 0.84,
+    metalness: 0.06,
+    envMapIntensity: 0.5
+  });
   disposables.push(mesaBaseGeo, mesaTopGeo, mesaMat1, mesaMat2);
 
   const mesaCount = graphicsQuality === "low" ? 18 : 30;

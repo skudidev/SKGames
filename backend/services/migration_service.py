@@ -18,6 +18,9 @@ def migrate_world_dict(data: dict[str, Any]) -> dict[str, Any]:
         migrated["schema_version"] = 1
 
     migrated.setdefault("tutorial_completed", False)
+    migrated.setdefault("lives", 5)
+    if migrated.get("game_mode") == "adventure":
+        migrated["game_mode"] = "survival"
     migrated.setdefault("achievements", {"unlocked": [], "stats": {}})
     migrated.setdefault("missions", {"completed": [], "progress": {}})
     migrated.setdefault("day_night", {"time_of_day": 0.28, "cycle_enabled": True})
@@ -32,5 +35,6 @@ def migrate_chunk_dict(data: dict[str, Any]) -> dict[str, Any]:
     if version < 1:
         migrated["schema_version"] = 1
     migrated.setdefault("changes", {})
+    migrated.setdefault("depth_edits", {})
     migrated["schema_version"] = CHUNK_SCHEMA_VERSION
     return migrated

@@ -360,6 +360,44 @@ export function drawRoomTiles(ctx, map, gatesOpen, time, particles, gateDefs = [
   }
 }
 
+function isPassableCell(c) {
+  return c === "." || c === " " || c === "+" || c === "o" || c === "X" || c === "T" || c === "S" || c === "E";
+}
+
+/** Find an open doorway on a room edge that matches a link direction. */
+function findOpenEdge(map, dir) {
+  const H = map.length;
+  const W = map[0].length;
+  if (dir === "right") {
+    for (let ty = H - 2; ty >= 1; ty--) {
+      if (isPassableCell(map[ty][W - 1]) && !isPassableCell(map[ty + 1]?.[W - 1] || "#")) {
+        return { x: W * 48 - 20, y: ty * 48 + 10, label: "→" };
+      }
+    }
+    for (let ty = 1; ty < H - 1; ty++) {
+      if (isPassableCell(map[ty][W - 1])) return { x: W * 48 - 20, y: ty * 48 + 10, label: "→" };
+    }
+  }
+  if (dir === "left") {
+    for (let ty = H - 2; ty >= 1; ty--) {
+      if (isPassableCell(map[ty][0]) && !isPassableCell(map[ty + 1]?.[0] || "#")) {
+        return { x: 20, y: ty * 48 + 10, label: "←" };
+      }
+    }
+  }
+  if (dir === "up") {
+    for (let tx = 1; tx < W - 1; tx++) {
+      if (isPassableCell(map[0][tx])) return { x: tx * 48 + 24, y: 28, label: "↑" };
+    }
+  }
+  if (dir === "down") {
+    for (let tx = 1; tx < W - 1; tx++) {
+      if (isPassableCell(map[H - 1][tx])) return { x: tx * 48 + 24, y: H * 48 - 28, label: "↓" };
+    }
+  }
+  return null;
+}
+
 /** Bouncing arrow + path cue toward the current objective. */
 export function drawGuidance(ctx, { map, gatesOpen, gateDefs, objective, links, time, princeX }) {
   if (!map?.length) return;
@@ -367,6 +405,7 @@ export function drawGuidance(ctx, { map, gatesOpen, gateDefs, objective, links, 
   let targetX = null;
   let targetY = null;
   let label = "";
+  let arrowDir = "right";
 
   const findTile = (ch) => {
     for (let ty = 0; ty < map.length; ty++) {
@@ -382,24 +421,16 @@ export function drawGuidance(ctx, { map, gatesOpen, gateDefs, objective, links, 
     return !gatesOpen.has(`${gx},${gy}`);
   });
 
-  if (objective === "gate" || objective === "plate") {
-    if (closedGate) {
-      const [px, py] = closedGate.plate;
-      // If prince is left of plate or not yet on it, point at plate; else at gate/right
-      if (princeX < px * 48 + 20) {
-        targetX = px * 48 + 24;
-        targetY = py * 48 + 10;
-        label = "→ plate";
-      } else {
-        const [gx, gy] = closedGate.gate;
-        targetX = gx * 48 + 24;
-        targetY = gy * 48 + 10;
-        label = "stand on plate";
-      }
-    } else if (links?.right) {
-      targetX = map[0].length * 48 - 20;
-      targetY = 6 * 48 + 10;
-      label = "→ next room";
+  if ((objective === "gate" || objective === "plate") && closedGate) {
+    const [px, py] = closedGate.plate;
+    if (princeX < px * 48 + 20) {
+      targetX = px * 48 + 24;
+      targetY = py * 48 + 10;
+      label = "→ plate";
+    } else {
+      targetX = px * 48 + 24;
+      targetY = py * 48 + 10;
+      label = "STAND on plate";
     }
   } else if (objective === "exit") {
     const exit = findTile("X");
@@ -410,20 +441,38 @@ export function drawGuidance(ctx, { map, gatesOpen, gateDefs, objective, links, 
     }
   }
 
+  // Prefer a real open doorway — never point through a solid wall
   if (targetX == null) {
-    // generic: point right if linked
-    if (links?.right) {
-      targetX = map[0].length * 48 - 24;
-      targetY = 6 * 48;
-      label = "→";
-    } else return;
+    const order =
+      objective === "up"
+        ? ["up", "right", "left", "down"]
+        : objective === "left"
+          ? ["left", "up", "right", "down"]
+          : objective === "down"
+            ? ["down", "right", "left", "up"]
+            : ["right", "up", "left", "down"];
+    for (const dir of order) {
+      if (!links?.[dir]) continue;
+      const edge = findOpenEdge(map, dir);
+      if (!edge) continue;
+      targetX = edge.x;
+      targetY = edge.y;
+      label = edge.label === "→" ? "→ next room" : edge.label === "↑" ? "↑ climb up" : edge.label === "↓" ? "↓ go down" : "← next room";
+      arrowDir = dir;
+      break;
+    }
   }
 
+  if (targetX == null) return;
+
   const bob = Math.sin(time * 4) * 6;
+
   ctx.save();
   ctx.translate(targetX, targetY + bob);
-
-  // big chevron arrow
+  ctx.save();
+  if (arrowDir === "left") ctx.scale(-1, 1);
+  else if (arrowDir === "up") ctx.rotate(-Math.PI / 2);
+  else if (arrowDir === "down") ctx.rotate(Math.PI / 2);
   ctx.fillStyle = "rgba(251,191,36,0.95)";
   ctx.strokeStyle = "rgba(15,23,42,0.85)";
   ctx.lineWidth = 3;
@@ -435,6 +484,7 @@ export function drawGuidance(ctx, { map, gatesOpen, gateDefs, objective, links, 
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
+  ctx.restore();
 
   if (label) {
     ctx.font = "bold 12px Nunito,sans-serif";
